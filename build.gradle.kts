@@ -39,6 +39,7 @@ dependencies {
 
     implementation(libs.postgresql)
     implementation(libs.h2)
+    implementation(libs.hicari)
 
     implementation(libs.jbcrypt)
 

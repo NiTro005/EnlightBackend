@@ -3,10 +3,12 @@
 kotlin = "2.1.10"
 ktor = "3.1.1"
 
+
 # Database
 exposed = "0.61.0"
 postgresql = "42.7.4"
 h2 = "2.3.232"
+hikari = "4.0.3"
 
 # Serialization
 kotlinx-serialization = "1.8.0"
@@ -46,6 +48,7 @@ exposed-crypt = { module = "org.jetbrains.exposed:exposed-crypt", version.ref = 
 # ---------------------- DATABASE DRIVERS ----------------------
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 h2 = { module = "com.h2database:h2", version.ref = "h2" }
+hicari = {module = "com.zaxxer:HikariCP", version.ref = "hikari"}
 
 # ---------------------- SECURITY (ХЕШИРОВАНИЕ ПАРОЛЕЙ) ----------------------
 jbcrypt = { module = "org.mindrot:jbcrypt", version.ref = "jbcrypt" }
