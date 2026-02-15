@@ -1,9 +1,8 @@
-package database.tables
+package database
 
 import org.jetbrains.exposed.dao.id.IntIdTable
 import org.jetbrains.exposed.sql.ReferenceOption
-import org.jetbrains.exposed.sql.javatime.date
-import org.jetbrains.exposed.sql.json.json
+import org.jetbrains.exposed.sql.javatime.datetime
 
 enum class CourseStatus {
     NOT_STARTED, IN_PROGRESS, COMPLETED
@@ -15,6 +14,10 @@ enum class ModuleProgressStatus {
 
 enum class PracticeType {
     QUIZ, CODING, ESSAY
+}
+
+enum class DifficultyType {
+    EASY, MEDIUM, HARD
 }
 
 
@@ -29,7 +32,7 @@ object StreakTable: IntIdTable() {
         onDelete = ReferenceOption.CASCADE)
     val maxStreak = integer("max_streak")
     val currentStreak = integer("current_streak")
-    val lastActivity = date("last_activity_date")
+    val lastActivity = datetime("last_activity_date")
 }
 
 object CourseTypesTable: IntIdTable() {
@@ -39,8 +42,8 @@ object CourseTypesTable: IntIdTable() {
 
 object CourseTable: IntIdTable() {
     val title = varchar("title", 255)
-    val type = enumeration<CourseStatus>("type")
-    val difficulty = integer("difficulty")
+    val typeId = reference("type_id", id)
+    val difficulty = enumeration<DifficultyType>("difficulty")
     val description = text("description")
     val likeCount = integer("like_count")
 }
@@ -48,11 +51,16 @@ object CourseTable: IntIdTable() {
 object UserCourseTable: IntIdTable() {
     val userId = reference("user_id", UserTable.id)
     val courseId = reference("course_id", CourseTable.id)
-    val status = varchar("status", 255)
+    val status = enumeration<CourseStatus>("status")
+
+    init {
+        uniqueIndex(courseId, userId)
+    }
 }
 
 object ModuleTable: IntIdTable() {
     val courseId = reference("course_id", CourseTable.id, ReferenceOption.CASCADE)
+    val title = varchar("title", 255)
     val description = varchar("description", 255)
     val serialNumber = integer("serial_number")
     //val theory = json<TODO()>("theory")
@@ -63,6 +71,10 @@ object ModuleProgressTable: IntIdTable() {
     val moduleId = reference("module_id", ModuleTable.id)
     val userId = reference("user_id", UserTable.id)
     val status = enumeration<ModuleProgressStatus>("status")
+
+    init {
+        uniqueIndex(moduleId, userId)
+    }
 }
 
 object PracticeTable: IntIdTable() {
