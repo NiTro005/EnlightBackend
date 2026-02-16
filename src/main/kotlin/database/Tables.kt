@@ -29,7 +29,7 @@ object UserTable : IntIdTable() {
 
 object StreakTable: IntIdTable() {
     val userId = reference("user_id", UserTable.id,
-        onDelete = ReferenceOption.CASCADE)
+        onDelete = ReferenceOption.CASCADE).uniqueIndex()
     val maxStreak = integer("max_streak")
     val currentStreak = integer("current_streak")
     val lastActivity = datetime("last_activity_date")
@@ -42,10 +42,10 @@ object CourseTypesTable: IntIdTable() {
 
 object CourseTable: IntIdTable() {
     val title = varchar("title", 255)
-    val typeId = reference("type_id", id)
+    val typeId = reference("type_id", CourseTypesTable.id)
     val difficulty = enumeration<DifficultyType>("difficulty")
     val description = text("description")
-    val likeCount = integer("like_count")
+    val likeCount = integer("like_count").default(0)
 }
 
 object UserCourseTable: IntIdTable() {
@@ -61,10 +61,14 @@ object UserCourseTable: IntIdTable() {
 object ModuleTable: IntIdTable() {
     val courseId = reference("course_id", CourseTable.id, ReferenceOption.CASCADE)
     val title = varchar("title", 255)
-    val description = varchar("description", 255)
+    val description = text("description")
     val serialNumber = integer("serial_number")
     //val theory = json<TODO()>("theory")
     val workHours = integer("work_hours")
+
+    init {
+        uniqueIndex(courseId, serialNumber)
+    }
 }
 
 object ModuleProgressTable: IntIdTable() {
