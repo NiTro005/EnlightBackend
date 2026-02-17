@@ -80,6 +80,7 @@ class ModuleProgressEntity(id: EntityID<Int>) : IntEntity(id) {
 class PracticeEntity(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<PracticeEntity>(PracticeTable)
     var type by PracticeTable.type
+    var serialNumber by PracticeTable.serialNumber
 
     val module by ModuleEntity referencedOn PracticeTable.moduleId
 }

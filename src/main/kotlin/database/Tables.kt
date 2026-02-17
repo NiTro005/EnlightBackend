@@ -36,7 +36,7 @@ object StreakTable: IntIdTable() {
 }
 
 object CourseTypesTable: IntIdTable() {
-    val name = varchar("name", 255)
+    val name = varchar("name", 255).uniqueIndex()
     val description = text("description").nullable()
 }
 
@@ -83,6 +83,7 @@ object ModuleProgressTable: IntIdTable() {
 
 object PracticeTable: IntIdTable() {
     val type = enumeration<PracticeType>("type")
+    val serialNumber = integer("serial_number")
     //val content = json<TODO()>("content")
     val moduleId = reference("module_id", ModuleTable.id, ReferenceOption.CASCADE)
 }
