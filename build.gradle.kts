@@ -15,6 +15,10 @@ kotlin {
     jvmToolchain(21)
 }
 
+application {
+    mainClass.set("ApplicationKt")
+}
+
 dependencies {
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
@@ -51,6 +55,10 @@ dependencies {
     testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.exposed.tests)
     testImplementation(kotlin("test"))
+
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.content.negotiation)
 }
 
 tasks.test {
