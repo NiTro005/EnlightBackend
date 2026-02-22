@@ -34,4 +34,12 @@ class UserRepositoryImpl: UserRepository {
         val user = UserEntity[id]
         return user.streak?.toUserStreak()
     }
+
+    override suspend fun changePassword(id: Int, newPassword: String) {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun updateProfile(name: String, email: String, password: String): User {
+        TODO("Not yet implemented")
+    }
 }

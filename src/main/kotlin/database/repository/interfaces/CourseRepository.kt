@@ -10,7 +10,6 @@ interface CourseRepository {
     suspend fun getCourse(courseId: Int): Course?
     suspend fun getAll(): List<Course>
     suspend fun getByType(courseType: Int): List<Course>
-    suspend fun getAllCourse(): List<Course>
     suspend fun deleteOldCourses()
     suspend fun delete(courseId: Int): Boolean
 }

@@ -8,5 +8,4 @@ data class Module(
     val description: String,
     val serialNumber: Int,
     val workHours: Int,
-    val practices: List<Practice> = listOf(),
 )

@@ -10,5 +10,4 @@ data class Course(
     val difficulty: DifficultyType,
     val type: CourseType,
     val likeCount: Int,
-    val modules: List<Module> = listOf(),
 )
