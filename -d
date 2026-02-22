@@ -1,0 +1,2 @@
+{"success":false,"data":null,"message":"Ошибка: Cannot transform this request's content to models.GenerateCourseRequest"}--_curl_--"userId": 1
+--_curl_-- "userGoal": "Научиться программировать на Kotlin"
