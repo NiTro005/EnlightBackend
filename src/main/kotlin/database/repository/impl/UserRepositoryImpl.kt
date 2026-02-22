@@ -11,35 +11,46 @@ import org.jetbrains.exposed.sql.transactions.transaction
 import org.mindrot.jbcrypt.BCrypt
 import utils.toUser
 import utils.toUserStreak
+import java.sql.SQLException
 import java.util.Objects.hash
 
 class UserRepositoryImpl: UserRepository {
-    override suspend fun create(name: String, email: String, password: String): User {
-        return UserEntity.new {
-            this.name = name
-            this.email = email
-            this.password = BCrypt.hashpw(password, BCrypt.gensalt())
-        }.toUser()
+    override suspend fun create(name: String, email: String, password: String): User = dbQuery {
+        try {
+            UserEntity.new {
+                this.name = name
+                this.email = email
+                this.password = password
+            }.toUser()
+        } catch (e: SQLException) {
+            throw e
+        }
     }
 
-    override suspend fun delete(id: Int) {
-        UserEntity[id].delete()
+    override suspend fun delete(id: Int) = dbQuery {
+        try {
+            UserEntity[id].delete()
+            true
+        } catch (e: Exception) { false }
     }
 
-    override suspend fun findByEmail(email: String): User? {
-        return UserEntity.find { UserTable.email eq email }.firstOrNull()?.toUser()
+    override suspend fun findByEmail(email: String): User? = dbQuery {
+        UserEntity.find { UserTable.email eq email }.firstOrNull()?.toUser()
     }
 
-    override suspend fun getUserStreak(id: Int): UserStreak? {
+    override suspend fun getUserStreak(id: Int): UserStreak? = dbQuery {
         val user = UserEntity[id]
-        return user.streak?.toUserStreak()
+        user.streak?.toUserStreak()
     }
 
-    override suspend fun changePassword(id: Int, newPassword: String) {
-        TODO("Not yet implemented")
+    override suspend fun changePassword(id: Int, newPassword: String) = dbQuery {
+        UserEntity.findById(id)?.password = newPassword
     }
 
-    override suspend fun updateProfile(name: String, email: String, password: String): User {
-        TODO("Not yet implemented")
+    override suspend fun changeName(
+        id: Int,
+        name: String): User = dbQuery {
+        UserEntity.findById(id)?.name = name
+        UserEntity[id].toUser()
     }
 }
