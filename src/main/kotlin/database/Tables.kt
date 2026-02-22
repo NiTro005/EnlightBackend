@@ -1,7 +1,11 @@
 package database
 
+import com.fasterxml.jackson.databind.type.LogicalType
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import org.jetbrains.exposed.dao.id.IntIdTable
 import org.jetbrains.exposed.sql.ReferenceOption
+import org.jetbrains.exposed.sql.javatime.CurrentDateTime
 import org.jetbrains.exposed.sql.javatime.datetime
 
 enum class CourseStatus {
@@ -32,7 +36,7 @@ object StreakTable: IntIdTable() {
         onDelete = ReferenceOption.CASCADE).uniqueIndex()
     val maxStreak = integer("max_streak")
     val currentStreak = integer("current_streak")
-    val lastActivity = datetime("last_activity_date")
+    val lastActivity = datetime("last_activity_date").defaultExpression(CurrentDateTime)
 }
 
 object CourseTypesTable: IntIdTable() {
