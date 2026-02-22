@@ -16,41 +16,40 @@ import java.util.Objects.hash
 
 class UserRepositoryImpl: UserRepository {
     override suspend fun create(name: String, email: String, password: String): User = dbQuery {
-        try {
-            UserEntity.new {
-                this.name = name
-                this.email = email
-                this.password = password
-            }.toUser()
-        } catch (e: SQLException) {
-            throw e
-        }
+        UserEntity.new {
+            this.name = name
+            this.email = email
+            this.password = password
+        }.toUser()
     }
 
     override suspend fun delete(id: Int) = dbQuery {
-        try {
-            UserEntity[id].delete()
+        UserEntity.findById(id)?.let {
+            it.delete()
             true
-        } catch (e: Exception) { false }
+        } ?: false
     }
 
     override suspend fun findByEmail(email: String): User? = dbQuery {
-        UserEntity.find { UserTable.email eq email }.firstOrNull()?.toUser()
+        UserEntity.find { UserTable.email eq email }
+            .firstOrNull()?.toUser()
     }
 
     override suspend fun getUserStreak(id: Int): UserStreak? = dbQuery {
-        val user = UserEntity[id]
-        user.streak?.toUserStreak()
+        UserEntity.findById(id)
+            ?.streak
+            ?.toUserStreak()
     }
 
     override suspend fun changePassword(id: Int, newPassword: String) = dbQuery {
-        UserEntity.findById(id)?.password = newPassword
+        val user = UserEntity.findById(id) ?: throw SQLException("User with id=$id not found")
+        user.password = newPassword
     }
 
-    override suspend fun changeName(
-        id: Int,
-        name: String): User = dbQuery {
-        UserEntity.findById(id)?.name = name
-        UserEntity[id].toUser()
+    override suspend fun changeName(id: Int, name: String): User = dbQuery {
+        val user = UserEntity.findById(id) ?: throw SQLException("User with id=$id not found")
+
+        user.name = name
+        user.toUser()
     }
 }
