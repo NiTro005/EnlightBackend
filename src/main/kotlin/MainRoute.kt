@@ -1,5 +1,5 @@
 import io.ktor.server.application.Application
-import plugins.configureRouting
+import config.configureRouting
 
 fun Application.main() {
     configureRouting()
