@@ -33,6 +33,7 @@ class CourseTypesEntity(id: EntityID<Int>) : IntEntity(id) {
 
     var name by CourseTypesTable.name
     var description by CourseTypesTable.description
+    var color by CourseTypesTable.color
 
     val courses by CourseEntity referrersOn CourseTable.typeId
 }
@@ -44,7 +45,7 @@ class CourseEntity(id: EntityID<Int>) : IntEntity(id) {
     var difficulty by CourseTable.difficulty
     var likeCount by CourseTable.likeCount
 
-    val type by CourseTypesEntity referencedOn CourseTable.typeId
+    var type by CourseTypesEntity referencedOn CourseTable.typeId
     val modules by ModuleEntity referrersOn ModuleTable.courseId
 }
 

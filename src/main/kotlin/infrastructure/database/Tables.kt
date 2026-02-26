@@ -9,6 +9,10 @@ enum class CourseStatus {
     NOT_STARTED, IN_PROGRESS, COMPLETED
 }
 
+enum class CourseType {
+    Mental, Physical, Financial, Social, Creative, Lifestyle, Education
+}
+
 enum class ModuleProgressStatus {
     LOCKED, AVAILABLE, IN_PROGRESS, COMPLETED
 }
@@ -37,8 +41,9 @@ object StreakTable: IntIdTable() {
 }
 
 object CourseTypesTable: IntIdTable() {
-    val name = varchar("name", 255).uniqueIndex()
+    val name = enumeration("name", CourseType::class).uniqueIndex()
     val description = text("description").nullable()
+    val color = varchar("color", 255)
 }
 
 object CourseTable: IntIdTable() {
