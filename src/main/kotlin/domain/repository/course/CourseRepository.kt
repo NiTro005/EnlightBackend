@@ -4,7 +4,7 @@ import infrastructure.database.DifficultyType
 import domain.model.course.Course
 
 interface CourseRepository {
-    suspend fun create(title: String, description: String, difficulty: DifficultyType, type: String): Course
+    suspend fun create(title: String, description: String, difficulty: DifficultyType, typeId: Int): Course
     suspend fun likeIncrement(courseId: Int): Int
     suspend fun getCourse(courseId: Int): Course?
     suspend fun getAll(): List<Course>

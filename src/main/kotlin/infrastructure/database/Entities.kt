@@ -53,8 +53,8 @@ class UserCourseEntity(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<UserCourseEntity>(UserCourseTable)
     var status by UserCourseTable.status
 
-    val user by UserEntity referencedOn UserCourseTable.userId
-    val course by CourseEntity referencedOn UserCourseTable.courseId
+    var user by UserEntity referencedOn UserCourseTable.userId
+    var course by CourseEntity referencedOn UserCourseTable.courseId
 }
 
 class ModuleEntity(id: EntityID<Int>) : IntEntity(id) {

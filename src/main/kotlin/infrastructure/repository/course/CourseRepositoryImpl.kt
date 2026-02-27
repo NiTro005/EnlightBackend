@@ -3,37 +3,70 @@ package infrastructure.repository.course
 import domain.model.course.Course
 import domain.repository.course.CourseRepository
 import infrastructure.database.CourseEntity
-import infrastructure.database.CourseTable.typeId
+import infrastructure.database.CourseTable
 import infrastructure.database.CourseTypesEntity
-import infrastructure.database.CourseTypesTable
 import infrastructure.database.DifficultyType
+import infrastructure.database.UserCourseTable
+import infrastructure.database.mappers.toCourse
+import infrastructure.repository.RepositoryOperations
 
-class CourseRepositoryImpl: CourseRepository {
-    override suspend fun create(title: String, description: String, difficulty: DifficultyType, type: String): Course {
-        TODO()
+class CourseRepositoryImpl: RepositoryOperations(), CourseRepository {
+    override suspend fun create(
+        title: String,
+        description: String,
+        difficulty: DifficultyType,
+        typeId: Int): Course = safeQuery("create course $title") {
+        CourseEntity.new {
+            this.title = title
+            this.description = description
+            this.difficulty = difficulty
+            this.type = CourseTypesEntity[typeId]
+        }.toCourse()
     }
 
-    override suspend fun delete(courseId: Int): Boolean {
-        TODO("Not yet implemented")
+    override suspend fun delete(courseId: Int): Boolean =
+        safeQuery("delete course: $courseId") {
+        CourseEntity.findById(courseId)?.let {
+            it.delete()
+            true
+        } ?: false
     }
 
-    override suspend fun deleteOldCourses() {
-        TODO("Not yet implemented")
+    override suspend fun deleteOldCourses() =
+        safeQuery("delete course old") {
+        val emptyCourses = CourseEntity.find {
+            CourseTable.id notInSubQuery(
+                    UserCourseTable.select(UserCourseTable.courseId).withDistinct()
+            )
+        }.forEach { it.delete() }
     }
 
-    override suspend fun getAll(): List<Course> {
-        TODO("Not yet implemented")
+    override suspend fun getAll(): List<Course> =
+        safeQuery("get all courses") {
+        val courses = CourseEntity.all()
+        courses.map {
+            it.toCourse()
+        }
     }
 
-    override suspend fun getByType(courseType: Int): List<Course> {
-        TODO("Not yet implemented")
+    override suspend fun getByType(courseType: Int): List<Course> =
+        safeQuery("get courses by type $courseType") {
+        CourseEntity
+            .find { CourseTable.typeId eq courseType }
+            .map { it.toCourse() }
     }
 
-    override suspend fun getCourse(courseId: Int): Course? {
-        TODO("Not yet implemented")
+    override suspend fun getCourse(courseId: Int): Course? =
+        safeQuery("get course by id $courseId") {
+        CourseEntity.findById(courseId)?.toCourse()
     }
 
-    override suspend fun likeIncrement(courseId: Int): Int {
-        TODO("Not yet implemented")
+    override suspend fun likeIncrement(courseId: Int): Int =
+        safeQuery("like increment $courseId") {
+        CourseEntity.findById(courseId)?.let {
+            it.likeCount++
+            val count = it.likeCount
+            count
+        } ?: 0
     }
 }
