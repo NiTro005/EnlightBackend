@@ -1,11 +1,12 @@
 package domain.repository.course
 
 import domain.model.course.CourseType
+import infrastructure.database.CourseTypes
 
 interface CourseTypeRepository {
     suspend fun getAll(): List<CourseType>
-    suspend fun getByName(name: String): CourseType?
-    suspend fun insert(typeName: String, description: String?): CourseType
-    suspend fun update(typeId: Int, description: String): Boolean
+    suspend fun getByType(type: String): CourseType?
+    suspend fun insert(name: String, description: String? = null, color: String): CourseType
+    suspend fun update(typeId: Int, description: String): CourseType
     suspend fun delete(typeId: Int): Boolean
 }

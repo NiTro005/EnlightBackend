@@ -13,6 +13,6 @@ abstract class RepositoryOperations {
         }.onFailure {
             log.error("Database error in operation $operation: ${it.message}", it)
         }.onSuccess {
-            log.debug("Successfully executed operation $operation")
+            log.info("Successfully executed operation $operation")
         }.getOrThrow()
 }
