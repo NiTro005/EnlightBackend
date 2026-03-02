@@ -7,6 +7,7 @@ import infrastructure.database.CourseEntity
 import infrastructure.database.CourseStatus
 import infrastructure.database.ModuleProgressEntity
 import infrastructure.database.ModuleProgressStatus
+import infrastructure.database.ModuleProgressTable
 import infrastructure.database.UserCourseEntity
 import infrastructure.database.UserCourseTable
 import infrastructure.database.UserEntity
@@ -19,6 +20,12 @@ import org.jetbrains.exposed.sql.insert
 class UserCourseRepositoryImpl: RepositoryOperations(), UserCourseRepository {
     override suspend fun enroll(userId: Int, courseId: Int, status: CourseStatus): Boolean =
         safeQuery("enroll user $userId on courseId $courseId;") {
+            val alreadyEnrolled = UserCourseEntity.find {
+                (UserCourseTable.userId eq userId) and (UserCourseTable.courseId eq courseId)
+            }.firstOrNull()
+
+            if (alreadyEnrolled != null) return@safeQuery false
+
             val course = CourseEntity[courseId]
             val user = UserEntity[userId]
             UserCourseEntity.new {
@@ -50,6 +57,12 @@ class UserCourseRepositoryImpl: RepositoryOperations(), UserCourseRepository {
                 (UserCourseTable.userId eq userId) and (UserCourseTable.courseId eq courseId)
             }.firstOrNull()
             if (entity != null) {
+                ModuleProgressEntity.find { ModuleProgressTable.userId eq userId }
+                    .forEach { progress ->
+                        if (progress.module.course.id.value == courseId) {
+                            progress.delete()
+                        }
+                    }
                 entity.delete()
                 true
             } else {
