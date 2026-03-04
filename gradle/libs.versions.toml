@@ -20,7 +20,7 @@ jbcrypt = "0.4"
 logback = "1.4.14"
 
 # Testing
-kotlin-test = "2.1.10"
+junit = "5.10.2"
 
 [libraries]
 # ---------------------- KTOR ----------------------
@@ -60,7 +60,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 
 # ---------------------- TESTING ----------------------
-kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 exposed-tests = { module = "org.jetbrains.exposed:exposed-tests", version.ref = "exposed" }
 
 [plugins]

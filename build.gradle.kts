@@ -53,8 +53,8 @@ dependencies {
     implementation(libs.logback.classic)
 
     testImplementation(libs.ktor.server.test.host)
-    testImplementation(libs.kotlin.test.junit)
-    testImplementation(kotlin("test"))
+    testImplementation(libs.junit.jupiter)
+    testImplementation(kotlin("test-junit5"))
 }
 
 tasks.test {
