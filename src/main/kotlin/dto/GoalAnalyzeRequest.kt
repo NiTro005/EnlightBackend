@@ -1,5 +1,7 @@
-package infrastructure.ai.dto
+package dto
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class GoalAnalyzeRequest(
     val userId: Long,
     val goalText: String

@@ -8,3 +8,4 @@ fun main() {
     val server = embeddedServer(Netty, port, host, module = Application::main)
     server.start(wait = true)
 }
+
