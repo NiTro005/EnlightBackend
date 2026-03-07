@@ -11,6 +11,9 @@ import infrastructure.repository.RepositoryOperations
 import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.and
+import org.jetbrains.exposed.sql.count
+import org.jetbrains.exposed.sql.countDistinct
+import org.jetbrains.exposed.sql.or
 import org.jetbrains.exposed.sql.selectAll
 
 class ModuleProgressRepositoryImpl: RepositoryOperations(), ModuleProgressRepository {
@@ -50,6 +53,25 @@ class ModuleProgressRepositoryImpl: RepositoryOperations(), ModuleProgressReposi
                     true
                 } ?: false
     }
+
+    override suspend fun getModulesCount(userId: Int, courseId: Int): Pair<Int, Int> =
+        safeQuery("get modules count for user $userId and course $courseId") {
+            val total = ModuleTable
+                .select(ModuleTable.id.count())
+                .where { ModuleTable.courseId eq courseId }
+                .first()[ModuleTable.id.count()]
+
+            val completed = (ModuleTable innerJoin ModuleProgressTable)
+                .select(ModuleProgressTable.id.count())
+                .where {
+                    (ModuleTable.courseId eq courseId) and
+                            (ModuleProgressTable.userId eq userId) and
+                            (ModuleProgressTable.status eq ModuleProgressStatus.COMPLETED)
+                }
+                .first()[ModuleProgressTable.id.count()]
+
+            Pair(total.toInt(), completed.toInt())
+        }
 
     private suspend fun findEntity(userId: Int, moduleId: Int): ModuleProgressEntity? {
         return ModuleProgressEntity.find {
