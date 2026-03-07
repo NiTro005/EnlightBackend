@@ -1,7 +1,10 @@
 package config
 
 import AIPrompt.GoalAnalyzer
+import AIPrompt.AIVerifier
 import AIPrompt.OpenRouterClient
+import AIPrompt.QueryOptimizer
+import AIPrompt.prompts.LearningPathOrchestrator
 import aiRoutes
 import io.ktor.http.ContentType
 import io.ktor.server.application.Application
@@ -18,11 +21,20 @@ fun Application.configureRouting() {
     )
 
     val goalAnalyzer = GoalAnalyzer(openRouterClient)
+    val queryOptimizer = QueryOptimizer(openRouterClient)
+    val aiVerifier = AIVerifier(openRouterClient)
 
-    routing() {
+    val orchestrator = LearningPathOrchestrator(
+        goalAnalyzer = goalAnalyzer,
+        queryOptimizer = queryOptimizer,
+        aiVerifier = aiVerifier
+    )
+
+    routing {
         get("/") {
             call.respondText("HELLO WORLD!", contentType = ContentType.Text.Plain)
         }
-        aiRoutes(goalAnalyzer)
+
+        aiRoutes(orchestrator)
     }
 }

@@ -1,14 +1,20 @@
 import AIPrompt.GoalAnalyzer
+
+import AIPrompt.prompts.LearningPathOrchestrator
 import dto.GoalAnalyzeRequest
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 
-fun Route.aiRoutes(goalAnalyzer: GoalAnalyzer) {
+fun Route.aiRoutes(orchestrator: LearningPathOrchestrator) {
 
     post("/api/ai/analyze-goal") {
         val request = call.receive<GoalAnalyzeRequest>()
-        val result = goalAnalyzer.analyze(request.goalText)
+        val result = orchestrator.buildLearningPath(
+            request.goalText
+        )
+
         call.respond(result)
     }
 }
+

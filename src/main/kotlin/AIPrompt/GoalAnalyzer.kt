@@ -1,5 +1,6 @@
 package AIPrompt
 
+import AIPrompt.prompts.GOAL_ANALYZER_PROMPT
 import dto.GoalAnalyzeResponse
 import kotlinx.serialization.json.Json
 

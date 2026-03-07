@@ -1,4 +1,4 @@
-package AIPrompt
+package AIPrompt.prompts
 
 const val GOAL_ANALYZER_PROMPT = """
 Ты — Goal Analyzer. 
