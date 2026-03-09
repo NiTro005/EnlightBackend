@@ -6,7 +6,6 @@ import domain.model.course.Module
 import infrastructure.database.CourseEntity
 import infrastructure.database.CourseTypesEntity
 import infrastructure.database.ModuleEntity
-import infrastructure.database.PracticeTable.type
 
 fun  CourseTypesEntity.toCourseType(): CourseType = CourseType(
     id = id.value,

@@ -1,6 +1,5 @@
 package infrastructure.database.mappers
 
-import domain.model.course.Course
 import infrastructure.database.StreakEntity
 import infrastructure.database.UserEntity
 import domain.model.user.User

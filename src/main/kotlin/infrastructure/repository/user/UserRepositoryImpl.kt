@@ -3,7 +3,6 @@ package infrastructure.repository.user
 import domain.model.user.User
 import domain.model.user.UserStreak
 import domain.repository.user.UserRepository
-import infrastructure.database.DatabaseFactory
 import infrastructure.database.StreakEntity
 import infrastructure.database.UserEntity
 import infrastructure.database.UserTable

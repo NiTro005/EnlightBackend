@@ -1,11 +1,13 @@
 package domain.service
 
 import application.dto.request.CourseCreateRequest
+import application.dto.request.CourseTypeRequest
 import domain.model.course.Course
 import domain.model.course.CourseType
+import domain.model.course.Module
 
 interface CourseService {
-    suspend fun addCourseType(name: String, color: String, description: String? = null): CourseType
+    suspend fun addCourseType(courseType: CourseTypeRequest): CourseType
     suspend fun createCourse(course: CourseCreateRequest): Course
     suspend fun deleteCourse(courseId: Int): Boolean
     suspend fun getCourse(courseId: Int): Course

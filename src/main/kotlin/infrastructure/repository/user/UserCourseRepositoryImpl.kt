@@ -1,6 +1,5 @@
 package infrastructure.repository.user
 
-import domain.model.course.Course
 import domain.model.user.UserCourse
 import domain.repository.user.UserCourseRepository
 import infrastructure.database.CourseEntity
@@ -15,7 +14,6 @@ import infrastructure.database.mappers.toCourse
 import infrastructure.repository.RepositoryOperations
 import org.jetbrains.exposed.dao.with
 import org.jetbrains.exposed.sql.and
-import org.jetbrains.exposed.sql.insert
 
 class UserCourseRepositoryImpl: RepositoryOperations(), UserCourseRepository {
     override suspend fun enroll(userId: Int, courseId: Int, status: CourseStatus): Boolean =

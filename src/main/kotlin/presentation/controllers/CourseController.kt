@@ -1,0 +1,64 @@
+package presentation.controllers
+
+import application.dto.request.CourseCreateRequest
+import application.dto.request.CourseTypeRequest
+import application.mappers.toResponse
+import domain.service.CourseService
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.request.receive
+import io.ktor.server.response.respond
+import presentation.controllers.extansion.getIntParam
+
+class CourseController(
+    private val courseService: CourseService
+) {
+
+    suspend fun addCourseType(call: ApplicationCall) {
+        val request: CourseTypeRequest = call.receive()
+
+        val type = courseService.addCourseType(request)
+
+        call.respond(HttpStatusCode.Created, type.toResponse())
+    }
+
+    suspend fun createCourse(call: ApplicationCall) {
+        val request: CourseCreateRequest = call.receive()
+
+        val course = courseService.createCourse(request)
+
+        call.respond(HttpStatusCode.Created, course.toResponse())
+    }
+
+    suspend fun deleteCourse(call: ApplicationCall) {
+        val id = call.getIntParam("id")
+
+        courseService.deleteCourse(id)
+
+        call.respond(HttpStatusCode.NoContent)
+    }
+
+    suspend fun getCourse(call: ApplicationCall) {
+        val id = call.getIntParam("id")
+
+        val course = courseService.getCourse(id)
+
+        call.respond(HttpStatusCode.OK, course.toResponse())
+    }
+
+    suspend fun getAllCourses(call: ApplicationCall) {
+        val limit = call.request.queryParameters["limit"]?.toIntOrNull() ?: 20
+
+        val courses = courseService.getAllCourses(limit)
+
+        call.respond(HttpStatusCode.OK,courses.map { it.toResponse() })
+    }
+
+    suspend fun getCourseModules(call: ApplicationCall) {
+        val id = call.getIntParam("id")
+
+        val modules = courseService.getAllCourseModules(id)
+
+        call.respond(HttpStatusCode.OK, modules.map { it.toResponse() })
+    }
+}
