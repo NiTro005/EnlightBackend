@@ -3,9 +3,13 @@ package application.mappers
 import application.dto.response.CourseResponse
 import application.dto.response.CourseTypeResponse
 import application.dto.response.ModuleResponse
+import application.dto.response.UserCourseModuleResponse
+import application.dto.response.UserCourseResponse
 import domain.model.course.Course
 import domain.model.course.CourseType
 import domain.model.course.Module
+import domain.model.user.UserCourse
+import domain.model.user.UserModule
 
 fun Course.toResponse(): CourseResponse =
     CourseResponse(
@@ -32,3 +36,22 @@ fun Module.toResponse(): ModuleResponse =
         serialNumber = this.serialNumber,
         workHours = this.workHours
     )
+
+fun UserCourse.toResponse(): UserCourseResponse =
+    UserCourseResponse(
+        status = this.status.name,
+        course = this.course.toResponse()
+    )
+
+fun List<UserCourse>.toResponse(): List<UserCourseResponse> =
+    this.map { it.toResponse() }
+
+
+fun UserModule.toResponse(): UserCourseModuleResponse =
+    UserCourseModuleResponse(
+        status = this.status.name,
+        module = this.module.toResponse()
+    )
+
+fun List<UserModule>.toResponse(): List<UserCourseModuleResponse> =
+    this.map { it.toResponse() }
