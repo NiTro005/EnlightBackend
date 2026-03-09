@@ -31,7 +31,7 @@ class UserCoursesController(
     }
 
     suspend fun getUserCourses(call: ApplicationCall) {
-        val id = call.getIntParam("id")
+        val id = call.getIntParam("userId")
         val courses = userCourseService.getUserCourses(id)
         call.respond(HttpStatusCode.OK, courses.toResponse())
     }
