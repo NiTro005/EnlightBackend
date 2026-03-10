@@ -25,7 +25,7 @@ class ModuleRepositoryImpl: RepositoryOperations(), ModuleRepository {
         }.toModule()
     }
 
-    override suspend fun getByCourseId(courseId: Int): Course? {
+    override suspend fun getByCourseId(courseId: Int): List<Module> {
         TODO("Not yet implemented")
     }
 

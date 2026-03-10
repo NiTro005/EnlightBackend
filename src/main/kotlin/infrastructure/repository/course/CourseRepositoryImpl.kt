@@ -6,10 +6,12 @@ import infrastructure.database.CourseEntity
 import infrastructure.database.CourseTable
 import infrastructure.database.CourseTypesEntity
 import infrastructure.database.DifficultyType
+import infrastructure.database.UserCourseEntity
 import infrastructure.database.UserCourseTable
 import infrastructure.database.mappers.toCourse
 import infrastructure.repository.RepositoryOperations
 import org.jetbrains.exposed.sql.SortOrder
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 
 class CourseRepositoryImpl: RepositoryOperations(), CourseRepository {
     override suspend fun create(
@@ -27,6 +29,10 @@ class CourseRepositoryImpl: RepositoryOperations(), CourseRepository {
 
     override suspend fun delete(courseId: Int): Boolean =
         safeQuery("delete course: $courseId") {
+            val countUses = UserCourseTable.select(UserCourseTable.courseId eq courseId).count()
+            if (countUses > 0) {
+                return@safeQuery false
+            }
         CourseEntity.findById(courseId)?.let {
             it.delete()
             true
