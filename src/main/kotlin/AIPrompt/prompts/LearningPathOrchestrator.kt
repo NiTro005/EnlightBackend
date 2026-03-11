@@ -2,8 +2,10 @@ package AIPrompt.prompts
 
 import AIPrompt.AIVerifier
 import AIPrompt.GoalAnalyzer
+import AIPrompt.InstructionGenerator
 import AIPrompt.QueryOptimizer
 import dto.GoalAnalyzeResponse
+import dto.InstructionGeneratorResponse
 import dto.QueryOptimizerResponse
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -11,15 +13,18 @@ import kotlinx.serialization.json.Json
 class LearningPathOrchestrator(
     private val goalAnalyzer: GoalAnalyzer,
     private val queryOptimizer: QueryOptimizer,
+    private val instructionGenerator: InstructionGenerator,
     private val aiVerifier: AIVerifier
 ) {
 
-    suspend fun buildLearningPath(userGoal: String): QueryOptimizerResponse {
+    suspend fun buildLearningPath(userGoal: String): InstructionGeneratorResponse {
         val agResponse = runAGWithVerification(userGoal)
         val qoResponse = runQOWithVerification(agResponse)
+        val igResponse = runIGWithVerification(agResponse, qoResponse)
 
-        return qoResponse
+        return igResponse
     }
+
 
     private suspend fun runAGWithVerification(userGoal: String): GoalAnalyzeResponse {
         var attempt = 0
@@ -66,20 +71,32 @@ class LearningPathOrchestrator(
             println("QueryOptimizer attempt $attempt")
 
             val agJson = Json.encodeToString(agResponse)
-            val qoResponse = queryOptimizer.optimize(agJson)
+            val qoResponse = try {
+                queryOptimizer.optimize(agJson)
+            } catch (e: Exception) {
+                println("QO parse error: ${e.message}")
+                continue
+            }
 
             val verification = aiVerifier.verify(
                 userGoal = agResponse.topic,
                 moduleName = "QueryOptimizer",
                 resultJson = Json.encodeToString(qoResponse),
                 criteria = """
-                - Заполнен endpoint
-                - Указан метод запроса (POST)
-                - Проверены заголовки
+            Проверить только следующее:
+
+            1. Ответ соответствует теме пользователя.
+            2. Тема в ответе совпадает или логически связана с: "${agResponse.topic}".
+            3. Подтемы (subtopics) относятся к этой теме и не выходят за её рамки.
+            4. Нет тем, которые противоречат основной теме.
+
+            Если всё соответствует теме — вернуть PASS.
+            Если нет — вернуть FAIL и указать причину.
             """.trimIndent()
             )
 
             println("QO Verifier status: ${verification.status}")
+
 
             if (verification.status == "PASS") {
                 println("QueryOptimizer approved")
@@ -91,5 +108,50 @@ class LearningPathOrchestrator(
         }
 
         error("QueryOptimizer failed after $maxAttempts attempts")
+    }
+
+    private suspend fun runIGWithVerification(agResponse: GoalAnalyzeResponse, qoResponse: QueryOptimizerResponse): InstructionGeneratorResponse {
+        var attempt = 0
+        val maxAttempts = 3
+
+        while (attempt < maxAttempts) {
+            attempt++
+            println("InstructionGenerator attempt $attempt")
+
+            val qoJson = Json.encodeToString(qoResponse)
+            val igResponse = try {
+                instructionGenerator.generate(qoJson)
+            } catch (e: Exception) {
+                println("IG parse error: ${e.message}")
+                continue
+            }
+
+            val verification = aiVerifier.verify(
+                userGoal = agResponse.topic, // проверяем, что шаги соответствуют теме
+                moduleName = "InstructionGenerator",
+                resultJson = Json.encodeToString(igResponse),
+                criteria = """
+                Проверить только следующее:
+
+                1. Шаги обучения соответствуют теме: "${agResponse.topic}".
+                2. Шаги понятны и логично структурированы.
+                3. Нет инструкций, выходящих за рамки темы.
+                
+                Если всё ок — PASS, иначе FAIL с объяснением.
+            """.trimIndent()
+            )
+
+            println("IG Verifier status: ${verification.status}")
+
+            if (verification.status == "PASS") {
+                println("InstructionGenerator approved")
+                return igResponse
+            } else {
+                println("InstructionGenerator failed: ${verification.reason}")
+                println("Required fixes: ${verification.required_fixes}")
+            }
+        }
+
+        error("InstructionGenerator failed after $maxAttempts attempts")
     }
 }

@@ -34,8 +34,10 @@ class OpenRouterClient(
         install(ContentNegotiation) {
             json(Json { prettyPrint = true; isLenient = true })
         }
+        engine {
+            requestTimeout = 180_000 // 3 минуты
+        }
     }
-
     suspend fun chat(systemPrompt: String, userMessage: String): String {
         val body = ChatRequest(
             model = model,

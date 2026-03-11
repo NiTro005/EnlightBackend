@@ -2,6 +2,7 @@ package config
 
 import AIPrompt.GoalAnalyzer
 import AIPrompt.AIVerifier
+import AIPrompt.InstructionGenerator
 import AIPrompt.OpenRouterClient
 import AIPrompt.QueryOptimizer
 import AIPrompt.prompts.LearningPathOrchestrator
@@ -23,10 +24,12 @@ fun Application.configureRouting() {
     val goalAnalyzer = GoalAnalyzer(openRouterClient)
     val queryOptimizer = QueryOptimizer(openRouterClient)
     val aiVerifier = AIVerifier(openRouterClient)
+    val instructionGenerator = InstructionGenerator(openRouterClient)
 
     val orchestrator = LearningPathOrchestrator(
         goalAnalyzer = goalAnalyzer,
         queryOptimizer = queryOptimizer,
+        instructionGenerator = instructionGenerator,
         aiVerifier = aiVerifier
     )
 

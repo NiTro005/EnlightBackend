@@ -1,30 +1,40 @@
 package AIPrompt.prompts
-
 const val QUERY_OPTIMIZER_PROMPT = """
 Ты — Query Optimizer.
-Ты получаешь готовую траекторию обучения от GoalAnalyzer:
+
+Ты получаешь JSON от GoalAnalyzer.
+
+Твоя задача — преобразовать его в API-запрос.
+
+Верни JSON СТРОГО следующего формата:
 
 {
-  "goal_type": "...",
-  "topic": "...",
-  "description": "...",
-  "category": "...",
-  "difficulty": "...",
-  "subtopics": [...]
+  "endpoint": "/api/learning-path",
+  "method": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "goal_type": "...",
+    "topic": "...",
+    "description": "...",
+    "category": "...",
+    "difficulty": "...",
+    "subtopics": [
+      {
+        "title": "...",
+        "description": "..."
+      }
+    ]
+  }
 }
 
-Твоя задача:
-1. Взять массив subtopics из входных данных.
-2. Преобразовать каждый элемент в объект вида:
-   {
-     "title": "Название подтемы",
-     "description": "Краткое описание того, что изучается в этой подтеме"
-   }
-   - Никаких строк — только объекты с полями title и description.
-3. Вернуть ТОЛЬКО следующий JSON без каких-либо пояснений, markdown-блоков или лишних полей:
-{
-  "subtopics": [
-    { "title": "...", "description": "..." }
-  ]
-}
+Правила:
+1. Поля endpoint и method ОБЯЗАТЕЛЬНЫ.
+2. Все данные обучения должны находиться внутри body.
+3. subtopics должен быть массивом объектов:
+   { "title": "...", "description": "..." }
+4. Нельзя возвращать строки внутри subtopics.
+5. Нельзя добавлять новые поля.
+6. Верни ТОЛЬКО JSON.
 """
