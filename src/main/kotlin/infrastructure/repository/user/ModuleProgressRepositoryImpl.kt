@@ -8,13 +8,19 @@ import infrastructure.database.ModuleProgressStatus
 import infrastructure.database.ModuleProgressTable
 import infrastructure.database.ModuleTable
 import infrastructure.repository.RepositoryOperations
+import org.jetbrains.exposed.sql.Case
+import org.jetbrains.exposed.sql.ExpressionAlias
 import org.jetbrains.exposed.sql.SortOrder
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.div
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.alias
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.count
 import org.jetbrains.exposed.sql.countDistinct
+import org.jetbrains.exposed.sql.intLiteral
 import org.jetbrains.exposed.sql.or
 import org.jetbrains.exposed.sql.selectAll
+import org.jetbrains.exposed.sql.sum
 
 class ModuleProgressRepositoryImpl: RepositoryOperations(), ModuleProgressRepository {
     override suspend fun getAllModulesByCourse(userId: Int, courseId: Int): List<UserModule> =
@@ -54,7 +60,7 @@ class ModuleProgressRepositoryImpl: RepositoryOperations(), ModuleProgressReposi
                 } ?: false
     }
 
-    override suspend fun getModulesCount(userId: Int, courseId: Int): Pair<Int, Int> =
+    /*override suspend fun getModulesCount(userId: Int, courseId: Int): Pair<Int, Int> =
         safeQuery("get modules count for user $userId and course $courseId") {
             val total = ModuleTable
                 .select(ModuleTable.id.count())
@@ -71,6 +77,32 @@ class ModuleProgressRepositoryImpl: RepositoryOperations(), ModuleProgressReposi
                 .first()[ModuleProgressTable.id.count()]
 
             Pair(total.toInt(), completed.toInt())
+        }*/
+
+    override suspend fun getUserCourseProgress(userId: Int): Map<Int, Int> =
+        safeQuery("get user $userId courses progress") {
+
+            val totalModules = ModuleTable.id.count()
+
+            val completedModules = Case()
+                .When(ModuleProgressTable.status eq ModuleProgressStatus.COMPLETED, intLiteral(1))
+                .Else(intLiteral(0))
+                .sum()
+
+            (ModuleTable innerJoin ModuleProgressTable)
+                .select(ModuleTable.courseId, totalModules, completedModules)
+                .where {
+                    ModuleProgressTable.userId eq userId
+                }
+                .groupBy(ModuleTable.courseId)
+                .associate { row ->
+
+                    val courseId = row[ModuleTable.courseId].value
+                    val total = row[totalModules].toInt()
+                    val completed = row[completedModules]?.toInt() ?: 0
+
+                    courseId to if (total == 0) 0 else completed * 100 / total
+                }
         }
 
     private suspend fun findEntity(userId: Int, moduleId: Int): ModuleProgressEntity? {

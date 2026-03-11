@@ -2,22 +2,43 @@ package application.services.user
 
 import application.dto.request.UpdateCourseStatusRequest
 import domain.model.user.UserCourse
+import domain.model.user.UserCourseWithProgress
 import domain.model.user.UserModule
+import domain.repository.user.ModuleProgressRepository
 import domain.repository.user.UserCourseRepository
 import domain.service.UserCourseService
+import infrastructure.database.CourseStatus
+import infrastructure.database.CourseTypes
 
 class UserCourseServiceImpl(
-    private val userCourseRepository: UserCourseRepository
+    private val userCourseRepository: UserCourseRepository,
+    private val moduleProgressRepository: ModuleProgressRepository
 ): UserCourseService {
-    override suspend fun getUserCourses(userId: Int): List<UserCourse> {
-        TODO("Not yet implemented")
+    override suspend fun getUserCourses(userId: Int): List<UserCourseWithProgress> {
+        val courses = userCourseRepository.getUserCourses(userId)
+        val coursesProgress = moduleProgressRepository.getUserCourseProgress(userId)
+        return courses.map {
+            UserCourseWithProgress(
+                course = it,
+                progress = coursesProgress[it.course.id] ?: 0
+            )
+        }
     }
 
     override suspend fun getAllUserCourseModules(courseId: Int, userId: Int): List<UserModule> {
-        TODO("Not yet implemented")
+        return moduleProgressRepository.getAllModulesByCourse(userId, courseId)
     }
 
     override suspend fun updateUserCourse(updateRequest: UpdateCourseStatusRequest) {
-        TODO("Not yet implemented")
+        val status = try {
+            CourseStatus.valueOf(updateRequest.status.uppercase())
+        } catch (e: IllegalArgumentException) {
+            throw IllegalArgumentException(
+                "Unknown course status: ${updateRequest.status}"
+            )
+        }
+        val success = userCourseRepository.updateStatus(updateRequest.userId, updateRequest.courseId, status)
+        if (!success) { throw IllegalStateException("Failed to update user course") }
     }
+
 }
