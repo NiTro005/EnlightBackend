@@ -19,14 +19,16 @@ class UserCoursesController(
     private val moduleProgressService: ModuleProgressService
 ) {
     suspend fun enrollOnCourse(call: ApplicationCall) {
-        val request: EnrollRequest = call.receive()
-        enrollService.enroll(request)
+        val courseId = call.getIntParam("courseId")
+        val userId = call.getIntParam("userId")
+        enrollService.enroll(courseId, userId)
         call.respond(HttpStatusCode.NoContent)
     }
 
     suspend fun unenrollOnCourse(call: ApplicationCall) {
-        val request: EnrollRequest = call.receive()
-        enrollService.unenroll(request)
+        val courseId = call.getIntParam("courseId")
+        val userId = call.getIntParam("userId")
+        enrollService.unenroll(courseId, userId)
         call.respond(HttpStatusCode.NoContent)
     }
 

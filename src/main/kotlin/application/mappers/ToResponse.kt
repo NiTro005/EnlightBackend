@@ -5,10 +5,12 @@ import application.dto.response.CourseTypeResponse
 import application.dto.response.ModuleResponse
 import application.dto.response.UserCourseModuleResponse
 import application.dto.response.UserCourseResponse
+import application.dto.response.UserCourseWithProgressResponse
 import domain.model.course.Course
 import domain.model.course.CourseType
 import domain.model.course.Module
 import domain.model.user.UserCourse
+import domain.model.user.UserCourseWithProgress
 import domain.model.user.UserModule
 
 fun Course.toResponse(): CourseResponse =
@@ -44,6 +46,15 @@ fun UserCourse.toResponse(): UserCourseResponse =
     )
 
 fun List<UserCourse>.toResponse(): List<UserCourseResponse> =
+    this.map { it.toResponse() }
+
+fun UserCourseWithProgress.toResponse(): UserCourseWithProgressResponse =
+    UserCourseWithProgressResponse(
+        userCourse = this.course.toResponse(),
+        progress = this.progress
+    )
+
+fun List<UserCourseWithProgress>.toResponse(): List<UserCourseWithProgressResponse> =
     this.map { it.toResponse() }
 
 

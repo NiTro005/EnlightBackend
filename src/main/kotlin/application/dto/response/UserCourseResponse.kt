@@ -8,6 +8,12 @@ data class UserCourseResponse(
     val course: CourseResponse
 )
 
+@Serializable
+data class UserCourseWithProgressResponse(
+    val userCourse: UserCourseResponse,
+    val progress: Int
+)
+
 
 @Serializable
 data class UserCourseModuleResponse(
