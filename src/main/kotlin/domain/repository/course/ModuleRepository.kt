@@ -4,7 +4,7 @@ import domain.model.course.Course
 import domain.model.course.Module
 
 interface ModuleRepository {
-    suspend fun createModule(courseId: Int, title: String, description: String, serialNumber: Int): Module
-    suspend fun getByCourseId(courseId: Int): Course?
+    suspend fun createModule(courseId: Int, title: String, description: String, serialNumber: Int, workHours: Int): Module
+    suspend fun getByCourseId(courseId: Int): List<Module>
     suspend fun updateModule(courseId: Int, moduleId: Int, title: String, description: String)
 }

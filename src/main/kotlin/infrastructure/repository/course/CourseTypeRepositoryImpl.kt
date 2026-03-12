@@ -7,13 +7,12 @@ import infrastructure.database.CourseTypesEntity
 import infrastructure.database.CourseTypesTable
 import infrastructure.database.mappers.toCourseType
 import infrastructure.repository.RepositoryOperations
-import java.sql.SQLException
 
 class CourseTypeRepositoryImpl: RepositoryOperations(), CourseTypeRepository {
-    override suspend fun insert(name: String, description: String?, color: String): CourseType =
+    override suspend fun insert(name: CourseTypes, description: String?, color: String): CourseType =
     safeQuery("insert course type $name") {
         CourseTypesEntity.new {
-            this.name = CourseTypes.valueOf(name)
+            this.name = name
             this.description = description
             this.color = color
         }.toCourseType()

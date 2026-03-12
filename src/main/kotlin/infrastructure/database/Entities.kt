@@ -65,7 +65,7 @@ class ModuleEntity(id: EntityID<Int>) : IntEntity(id) {
     var serialNumber by ModuleTable.serialNumber
     var workHours by ModuleTable.workHours
 
-    val course by CourseEntity referencedOn ModuleTable.courseId
+    var course by CourseEntity referencedOn ModuleTable.courseId
     val practices by PracticeEntity referrersOn PracticeTable.moduleId
 }
 
@@ -74,8 +74,8 @@ class ModuleProgressEntity(id: EntityID<Int>) : IntEntity(id) {
 
     var status by ModuleProgressTable.status
 
-    val user by UserEntity referencedOn ModuleProgressTable.userId
-    val module by ModuleEntity referencedOn ModuleProgressTable.moduleId
+    var user by UserEntity referencedOn ModuleProgressTable.userId
+    var module by ModuleEntity referencedOn ModuleProgressTable.moduleId
 }
 
 class PracticeEntity(id: EntityID<Int>) : IntEntity(id) {

@@ -12,6 +12,10 @@ repositories {
     mavenCentral()
 }
 
+application {
+    mainClass.set("com.enlight.ApplicationKt")
+}
+
 kotlin {
     jvmToolchain(21)
 }
@@ -53,7 +57,6 @@ dependencies {
     implementation(libs.logback.classic)
 
     testImplementation(libs.ktor.server.test.host)
-    testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.exposed.tests)
     testImplementation(kotlin("test"))
 
@@ -62,6 +65,8 @@ dependencies {
     implementation("io.ktor:ktor-client-content-negotiation:2.3.7")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.15.2")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.15.2")
+    testImplementation(libs.junit.jupiter)
+    testImplementation(kotlin("test-junit5"))
 }
 
 tasks.test {

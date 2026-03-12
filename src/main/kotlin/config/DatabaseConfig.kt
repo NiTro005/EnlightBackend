@@ -27,7 +27,7 @@ data class DatabaseConfig(
 
     fun createExposedDatabase(dataSource: HikariDataSource): Database {
         val database = Database.connect(dataSource)
-        TransactionManager.manager.defaultIsolationLevel = Connection.TRANSACTION_SERIALIZABLE
+        TransactionManager.manager.defaultIsolationLevel = isolationLevel
         return database
     }
 

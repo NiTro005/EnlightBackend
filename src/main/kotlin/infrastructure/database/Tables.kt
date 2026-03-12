@@ -10,7 +10,7 @@ enum class CourseStatus {
 }
 
 enum class CourseTypes {
-    Mental, Physical, Financial, Social, Creative, Lifestyle, Education
+    MENTAL, PHYSICAL, FINANCIAL, SOCIAL, CREATIVE, LIFESTYLE, EDUCATION
 }
 
 enum class ModuleProgressStatus {
