@@ -18,7 +18,7 @@ class ModuleProgressServiceImpl(
         }
         val success = moduleProgressRepository.updateStatus(request.userId, request.moduleId, status)
         if (!success) {
-            IllegalStateException("Failed to update module status: ${request.status}")
+            throw IllegalStateException("Failed to update module status: ${request.status}")
         }
     }
 }
