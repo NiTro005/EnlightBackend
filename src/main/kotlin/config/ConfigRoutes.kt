@@ -14,11 +14,7 @@ import io.ktor.server.routing.routing
 
 fun Application.configureRouting() {
 
-    val openRouterClient = OpenRouterClient(
-        apiKey = System.getenv("OPENROUTER_API_KEY")
-            ?: error("OPENROUTER_API_KEY not set"),
-        model = "openai/gpt-4o-mini"
-    )
+    val openRouterClient = OpenRouterConfig.client
 
     val goalAnalyzer = GoalAnalyzer(openRouterClient)
     val queryOptimizer = QueryOptimizer(openRouterClient)

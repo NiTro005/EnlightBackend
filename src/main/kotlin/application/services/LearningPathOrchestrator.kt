@@ -1,5 +1,6 @@
 package application.services
 
+import domain.services.LearningPathBuilder
 import dto.GoalAnalyzeResponse
 import dto.InstructionGeneratorResponse
 import dto.QueryOptimizerResponse
@@ -8,15 +9,18 @@ import infrastructure.repository.prompt.GoalAnalyzer
 import infrastructure.repository.prompt.InstructionGenerator
 import infrastructure.repository.prompt.QueryOptimizer
 import kotlinx.serialization.json.Json
+import org.slf4j.LoggerFactory
 
 class LearningPathOrchestrator(
     private val goalAnalyzer: GoalAnalyzer,
     private val queryOptimizer: QueryOptimizer,
     private val instructionGenerator: InstructionGenerator,
     private val aiVerifier: AIVerifier
-) {
+) : LearningPathBuilder {
 
-    suspend fun buildLearningPath(userGoal: String): InstructionGeneratorResponse {
+    private val log = LoggerFactory.getLogger(LearningPathOrchestrator::class.java)
+
+    override suspend fun build(userGoal: String): InstructionGeneratorResponse {
         val agResponse = runAGWithVerification(userGoal)
         val qoResponse = runQOWithVerification(agResponse)
         val igResponse = runIGWithVerification(agResponse, qoResponse)
@@ -24,14 +28,13 @@ class LearningPathOrchestrator(
         return igResponse
     }
 
-
     private suspend fun runAGWithVerification(userGoal: String): GoalAnalyzeResponse {
         var attempt = 0
         val maxAttempts = 3
 
         while (attempt < maxAttempts) {
             attempt++
-            println("GoalAnalyzer attempt $attempt")
+            log.info("GoalAnalyzer attempt {}", attempt)
 
             val result = goalAnalyzer.analyze(userGoal)
 
@@ -47,17 +50,18 @@ class LearningPathOrchestrator(
                 """.trimIndent()
             )
 
-            println("AG Verifier status: ${verification.status}")
+            log.info("AG Verifier status: {}", verification.status)
 
             if (verification.status == "PASS") {
-                println("GoalAnalyzer approved")
+                log.info("GoalAnalyzer approved")
                 return result
             } else {
-                println("GoalAnalyzer failed: ${verification.reason}")
-                println("Required fixes: ${verification.required_fixes}")
+                log.warn("GoalAnalyzer failed: {}", verification.reason)
+                log.warn("Required fixes: {}", verification.required_fixes)
             }
         }
 
+        log.error("GoalAnalyzer failed after {} attempts", maxAttempts)
         error("GoalAnalyzer failed after $maxAttempts attempts")
     }
 
@@ -67,13 +71,14 @@ class LearningPathOrchestrator(
 
         while (attempt < maxAttempts) {
             attempt++
-            println("QueryOptimizer attempt $attempt")
+            log.info("QueryOptimizer attempt {}", attempt)
 
             val agJson = Json.Default.encodeToString(agResponse)
+
             val qoResponse = try {
                 queryOptimizer.optimize(agJson)
             } catch (e: Exception) {
-                println("QO parse error: ${e.message}")
+                log.error("QueryOptimizer parse error", e)
                 continue
             }
 
@@ -95,39 +100,44 @@ class LearningPathOrchestrator(
             """.trimIndent()
             )
 
-            println("QO Verifier status: ${verification.status}")
-
+            log.info("QO Verifier status: {}", verification.status)
 
             if (verification.status == "PASS") {
-                println("QueryOptimizer approved")
+                log.info("QueryOptimizer approved")
                 return qoResponse
             } else {
-                println("QueryOptimizer failed: ${verification.reason}")
-                println("Required fixes: ${verification.required_fixes}")
+                log.warn("QueryOptimizer failed: {}", verification.reason)
+                log.warn("Required fixes: {}", verification.required_fixes)
             }
         }
 
+        log.error("QueryOptimizer failed after {} attempts", maxAttempts)
         error("QueryOptimizer failed after $maxAttempts attempts")
     }
 
-    private suspend fun runIGWithVerification(agResponse: GoalAnalyzeResponse, qoResponse: QueryOptimizerResponse): InstructionGeneratorResponse {
+    private suspend fun runIGWithVerification(
+        agResponse: GoalAnalyzeResponse,
+        qoResponse: QueryOptimizerResponse
+    ): InstructionGeneratorResponse {
+
         var attempt = 0
         val maxAttempts = 3
 
         while (attempt < maxAttempts) {
             attempt++
-            println("InstructionGenerator attempt $attempt")
+            log.info("InstructionGenerator attempt {}", attempt)
 
             val qoJson = Json.Default.encodeToString(qoResponse)
+
             val igResponse = try {
                 instructionGenerator.generate(qoJson)
             } catch (e: Exception) {
-                println("IG parse error: ${e.message}")
+                log.error("InstructionGenerator parse error", e)
                 continue
             }
 
             val verification = aiVerifier.verify(
-                userGoal = agResponse.topic, // проверяем, что шаги соответствуют теме
+                userGoal = agResponse.topic,
                 moduleName = "InstructionGenerator",
                 resultJson = Json.Default.encodeToString(igResponse),
                 criteria = """
@@ -141,17 +151,18 @@ class LearningPathOrchestrator(
             """.trimIndent()
             )
 
-            println("IG Verifier status: ${verification.status}")
+            log.info("IG Verifier status: {}", verification.status)
 
             if (verification.status == "PASS") {
-                println("InstructionGenerator approved")
+                log.info("InstructionGenerator approved")
                 return igResponse
             } else {
-                println("InstructionGenerator failed: ${verification.reason}")
-                println("Required fixes: ${verification.required_fixes}")
+                log.warn("InstructionGenerator failed: {}", verification.reason)
+                log.warn("Required fixes: {}", verification.required_fixes)
             }
         }
 
+        log.error("InstructionGenerator failed after {} attempts", maxAttempts)
         error("InstructionGenerator failed after $maxAttempts attempts")
     }
 }
