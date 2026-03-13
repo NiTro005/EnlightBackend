@@ -1,11 +1,10 @@
 package config
 
-import AIPrompt.GoalAnalyzer
-import AIPrompt.AIVerifier
-import AIPrompt.InstructionGenerator
-import AIPrompt.OpenRouterClient
-import AIPrompt.QueryOptimizer
-import AIPrompt.prompts.LearningPathOrchestrator
+import infrastructure.repository.prompt.GoalAnalyzer
+import infrastructure.repository.prompt.AIVerifier
+import infrastructure.repository.prompt.InstructionGenerator
+import infrastructure.repository.prompt.QueryOptimizer
+import application.services.LearningPathOrchestrator
 import aiRoutes
 import io.ktor.http.ContentType
 import io.ktor.server.application.Application

@@ -1,12 +1,17 @@
-package AIPrompt
+package infrastructure.repository.prompt
 
-import AIPrompt.prompts.AI_VERIFIER_PROMPT
+import AIPrompt.AI_VERIFIER_PROMPT
+import config.OpenRouterClient
 import dto.VerifierResult
 import kotlinx.serialization.json.Json
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 
 class AIVerifier(
     private val client: OpenRouterClient
 ) {
+
+    private val log: Logger = LoggerFactory.getLogger(GoalAnalyzer::class.java)
 
     suspend fun verify(
         userGoal: String,
@@ -34,8 +39,8 @@ $resultJson
             userMessage = userMessage
         )
 
-        println("RAW AI VERIFIER RESPONSE: $rawJson") // не удаляем
+        log.info("RAW AI VERIFIER RESPONSE: $rawJson") // не удаляем
 
-        return Json.decodeFromString(rawJson)
+        return Json.Default.decodeFromString(rawJson)
     }
 }

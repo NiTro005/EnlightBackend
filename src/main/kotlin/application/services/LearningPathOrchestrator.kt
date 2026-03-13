@@ -1,13 +1,12 @@
-package AIPrompt.prompts
+package application.services
 
-import AIPrompt.AIVerifier
-import AIPrompt.GoalAnalyzer
-import AIPrompt.InstructionGenerator
-import AIPrompt.QueryOptimizer
 import dto.GoalAnalyzeResponse
 import dto.InstructionGeneratorResponse
 import dto.QueryOptimizerResponse
-import kotlinx.serialization.encodeToString
+import infrastructure.repository.prompt.AIVerifier
+import infrastructure.repository.prompt.GoalAnalyzer
+import infrastructure.repository.prompt.InstructionGenerator
+import infrastructure.repository.prompt.QueryOptimizer
 import kotlinx.serialization.json.Json
 
 class LearningPathOrchestrator(
@@ -39,7 +38,7 @@ class LearningPathOrchestrator(
             val verification = aiVerifier.verify(
                 userGoal = userGoal,
                 moduleName = "GoalAnalyzer",
-                resultJson = Json.encodeToString(result),
+                resultJson = Json.Default.encodeToString(result),
                 criteria = """
                 - Определена тема
                 - Заполнено описание курса
@@ -70,7 +69,7 @@ class LearningPathOrchestrator(
             attempt++
             println("QueryOptimizer attempt $attempt")
 
-            val agJson = Json.encodeToString(agResponse)
+            val agJson = Json.Default.encodeToString(agResponse)
             val qoResponse = try {
                 queryOptimizer.optimize(agJson)
             } catch (e: Exception) {
@@ -81,7 +80,7 @@ class LearningPathOrchestrator(
             val verification = aiVerifier.verify(
                 userGoal = agResponse.topic,
                 moduleName = "QueryOptimizer",
-                resultJson = Json.encodeToString(qoResponse),
+                resultJson = Json.Default.encodeToString(qoResponse),
                 criteria = """
             Проверить только следующее:
 
@@ -119,7 +118,7 @@ class LearningPathOrchestrator(
             attempt++
             println("InstructionGenerator attempt $attempt")
 
-            val qoJson = Json.encodeToString(qoResponse)
+            val qoJson = Json.Default.encodeToString(qoResponse)
             val igResponse = try {
                 instructionGenerator.generate(qoJson)
             } catch (e: Exception) {
@@ -130,7 +129,7 @@ class LearningPathOrchestrator(
             val verification = aiVerifier.verify(
                 userGoal = agResponse.topic, // проверяем, что шаги соответствуют теме
                 moduleName = "InstructionGenerator",
-                resultJson = Json.encodeToString(igResponse),
+                resultJson = Json.Default.encodeToString(igResponse),
                 criteria = """
                 Проверить только следующее:
 

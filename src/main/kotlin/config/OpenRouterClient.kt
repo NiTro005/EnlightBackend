@@ -1,7 +1,8 @@
-package AIPrompt
+package config
 
 import io.ktor.client.*
 import io.ktor.client.call.*
+import io.ktor.client.engine.cio.CIO
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
@@ -30,7 +31,7 @@ class OpenRouterClient(
     private val model: String
 ) {
 
-    private val client = HttpClient(io.ktor.client.engine.cio.CIO) {
+    private val client = HttpClient(CIO) {
         install(ContentNegotiation) {
             json(Json { prettyPrint = true; isLenient = true })
         }

@@ -1,12 +1,16 @@
-package AIPrompt
+package infrastructure.repository.prompt
 
-import AIPrompt.prompts.QUERY_OPTIMIZER_PROMPT
+import AIPrompt.QUERY_OPTIMIZER_PROMPT
+import config.OpenRouterClient
 import dto.QueryOptimizerResponse
 import kotlinx.serialization.json.Json
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 
 class QueryOptimizer(
     private val client: OpenRouterClient
 ) {
+    private val log: Logger = LoggerFactory.getLogger(GoalAnalyzer::class.java)
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -16,7 +20,7 @@ class QueryOptimizer(
             userMessage = userGoal
         )
 
-        println("RAW AI RESPONSE: $rawJson") // <- оставить для отладки
+        log.info("RAW AI RESPONSE: $rawJson") // <- оставить для отладки
 
         return json.decodeFromString(rawJson)
     }

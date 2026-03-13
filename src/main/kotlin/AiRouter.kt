@@ -1,6 +1,6 @@
-import AIPrompt.GoalAnalyzer
+import infrastructure.repository.prompt.GoalAnalyzer
 
-import AIPrompt.prompts.LearningPathOrchestrator
+import application.services.LearningPathOrchestrator
 import dto.GoalAnalyzeRequest
 import io.ktor.server.request.*
 import io.ktor.server.response.*
