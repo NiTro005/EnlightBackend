@@ -132,7 +132,7 @@ class LearningPathOrchestrator(
             val igResponse = try {
                 instructionGenerator.generate(qoJson)
             } catch (e: Exception) {
-                log.error("InstructionGenerator parse error", e)
+                log.error("InstructionGenerator parse error on attempt {}", attempt, e)
                 continue
             }
 
@@ -141,23 +141,28 @@ class LearningPathOrchestrator(
                 moduleName = "InstructionGenerator",
                 resultJson = Json.Default.encodeToString(igResponse),
                 criteria = """
-                Проверить только следующее:
+                Проверить следующее:
 
-                1. Шаги обучения соответствуют теме: "${agResponse.topic}".
-                2. Шаги понятны и логично структурированы.
-                3. Нет инструкций, выходящих за рамки темы.
-                
-                Если всё ок — PASS, иначе FAIL с объяснением.
+                1. Поля JSON соответствуют структуре: title, description, modules[].title,
+                   modules[].description, modules[].serialNumber, modules[].workHours,
+                   modules[].practices[].type, modules[].practices[].serialNumber.
+                2. serialNumber у модулей и практик начинается с 1 и идёт по порядку.
+                3. workHours — положительное целое число.
+                4. type у каждой практики — одно из: QUIZ, CODING_TASK, OPEN_QUESTION.
+                5. Модули соответствуют теме: "${agResponse.topic}".
+                6. Каждый модуль содержит хотя бы одну практику.
+
+                Если всё ок — PASS, иначе FAIL с объяснением и списком required_fixes.
             """.trimIndent()
             )
 
             log.info("IG Verifier status: {}", verification.status)
 
             if (verification.status == "PASS") {
-                log.info("InstructionGenerator approved")
+                log.info("InstructionGenerator approved on attempt {}", attempt)
                 return igResponse
             } else {
-                log.warn("InstructionGenerator failed: {}", verification.reason)
+                log.warn("InstructionGenerator failed on attempt {}: {}", attempt, verification.reason)
                 log.warn("Required fixes: {}", verification.required_fixes)
             }
         }

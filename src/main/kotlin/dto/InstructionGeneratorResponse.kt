@@ -3,15 +3,23 @@ package dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class LearningStep(
+data class PracticeDto(
+    val type: String,
+    val serialNumber: Int
+)
+
+@Serializable
+data class ModuleDto(
     val title: String,
-    val explanation: String,
-    val checklist: List<String>,
-    val exercises: List<String>
+    val description: String,
+    val serialNumber: Int,
+    val workHours: Int,
+    val practices: List<PracticeDto>
 )
 
 @Serializable
 data class InstructionGeneratorResponse(
-    val topic: String,
-    val steps: List<LearningStep>
+    val title: String,
+    val description: String,
+    val modules: List<ModuleDto>
 )

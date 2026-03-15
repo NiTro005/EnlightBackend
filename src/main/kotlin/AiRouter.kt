@@ -10,7 +10,7 @@ fun Route.aiRoutes(orchestrator: LearningPathOrchestrator) {
 
     post("/api/ai/analyze-goal") {
         val request = call.receive<GoalAnalyzeRequest>()
-        val result = orchestrator.buildLearningPath(
+        val result = orchestrator.build(
             request.goalText
         )
 
