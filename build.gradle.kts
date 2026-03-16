@@ -8,20 +8,16 @@ plugins {
 group = "com.enlight"
 version = "1.0-SNAPSHOT"
 
+application {
+    mainClass.set("ApplicationKt")
+}
+
 repositories {
     mavenCentral()
 }
 
-application {
-    mainClass.set("com.enlight.ApplicationKt")
-}
-
 kotlin {
     jvmToolchain(21)
-}
-
-application {
-    mainClass.set("ApplicationKt")
 }
 
 dependencies {
