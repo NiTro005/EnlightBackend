@@ -1,6 +1,5 @@
 package presentation.controllers
 
-import application.dto.request.CourseCreateRequest
 import application.dto.request.CourseTypeRequest
 import application.mappers.toCourseResponse
 import application.mappers.toModuleResponse
@@ -24,13 +23,13 @@ class CourseController(
         call.respond(HttpStatusCode.Created, type.toTypeResponse())
     }
 
-    suspend fun createCourse(call: ApplicationCall) {
+    /*suspend fun createCourse(call: ApplicationCall) {
         val request: CourseCreateRequest = call.receive()
 
         val course = courseService.createCourse(request)
 
         call.respond(HttpStatusCode.Created, course.toCourseResponse())
-    }
+    }*/
 
     suspend fun deleteCourse(call: ApplicationCall) {
         val id = call.getIntParam("id")

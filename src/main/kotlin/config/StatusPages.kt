@@ -1,5 +1,6 @@
 package config
 
+import application.services.ai.BannedWordException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -19,6 +20,17 @@ fun Application.configureStatusPages() {
             call.respond(
                 HttpStatusCode.NotFound,
                 mapOf("error" to "not_found", "message" to (cause.message ?: "Resource not found"))
+            )
+        }
+
+        exception<BannedWordException> { call, cause ->
+            call.respond(
+                HttpStatusCode.BadRequest,
+                mapOf(
+                    "error" to "banned_content",
+                    "message" to (cause.message ?: "Request contains banned content"),
+                    "type" to "content_filter_violation"
+                )
             )
         }
 

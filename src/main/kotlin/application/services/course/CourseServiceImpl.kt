@@ -1,7 +1,7 @@
 package application.services.course
 
-import application.dto.request.CourseCreateRequest
 import application.dto.request.CourseTypeRequest
+import application.dto.response.ai.InstructionGeneratorResponse
 import domain.model.course.Course
 import domain.model.course.CourseType
 import domain.model.course.Module
@@ -38,7 +38,7 @@ class CourseServiceImpl(
         )
     }
 
-    override suspend fun createCourse(course: CourseCreateRequest): Course {
+    override suspend fun createCourse(course: InstructionGeneratorResponse): Course {
         TODO("Not yet implemented")
     }
 
