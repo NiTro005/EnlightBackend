@@ -1,4 +1,4 @@
-package AIPrompt
+package infrastructure.aiPrompt
 
 const val AI_VERIFIER_PROMPT = """
 Ты — AI Verifier.

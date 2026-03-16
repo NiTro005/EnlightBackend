@@ -2,6 +2,7 @@ package config
 
 data class AppConfig(
     val database: DatabaseConfig,
+    val openRouter: OpenRouterClient
 ) {
     companion object {
         fun fromEnv(): AppConfig {
@@ -13,6 +14,11 @@ data class AppConfig(
                         username = dotenv["DB_USERNAME"] ?: "postgres",
                         password = dotenv["DB_PASSWORD"] ?: "postgres",
                         maxPoolSize = dotenv["DB_MAX_POOL_SIZE"]?.toInt() ?: 10,
+                    ),
+                    openRouter = OpenRouterClient(
+                        apiKey = dotenv["OPENROUTER_API_KEY"]
+                            ?: error("OPENROUTER_API_KEY not set"),
+                        model = "openai/gpt-4o-mini"
                     )
                 )
         }

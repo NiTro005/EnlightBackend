@@ -1,4 +1,4 @@
-package AIPrompt
+package infrastructure.aiPrompt
 const val QUERY_OPTIMIZER_PROMPT = """
 Ты — Query Optimizer.
 

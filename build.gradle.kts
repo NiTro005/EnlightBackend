@@ -56,15 +56,15 @@ dependencies {
 
     implementation(libs.logback.classic)
 
-    testImplementation(libs.ktor.server.test.host)
-    testImplementation(libs.exposed.tests)
-    testImplementation(kotlin("test"))
-
     implementation("io.ktor:ktor-client-core:2.3.7")
     implementation("io.ktor:ktor-client-cio:2.3.7")
     implementation("io.ktor:ktor-client-content-negotiation:2.3.7")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.15.2")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.15.2")
+
+    testImplementation(libs.ktor.server.test.host)
+    testImplementation(kotlin("test"))
+
     testImplementation(libs.junit.jupiter)
     testImplementation(kotlin("test-junit5"))
 }

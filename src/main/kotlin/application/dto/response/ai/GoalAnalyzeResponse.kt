@@ -1,5 +1,5 @@
-package dto
-import infrastructure.database.CourseTypes
+package application.dto.response.ai
+
 import kotlinx.serialization.Serializable
 
 @Serializable

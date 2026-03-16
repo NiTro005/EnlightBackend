@@ -1,13 +1,13 @@
-package application.services
+package application.services.ai
 
+import application.dto.response.ai.GoalAnalyzeResponse
+import application.dto.response.ai.InstructionGeneratorResponse
+import application.dto.response.ai.QueryOptimizerResponse
 import domain.services.LearningPathBuilder
-import dto.GoalAnalyzeResponse
-import dto.InstructionGeneratorResponse
-import dto.QueryOptimizerResponse
-import infrastructure.repository.prompt.AIVerifier
-import infrastructure.repository.prompt.GoalAnalyzer
-import infrastructure.repository.prompt.InstructionGenerator
-import infrastructure.repository.prompt.QueryOptimizer
+import infrastructure.repository.ai.AIVerifier
+import infrastructure.repository.ai.GoalAnalyzer
+import infrastructure.repository.ai.InstructionGenerator
+import infrastructure.repository.ai.QueryOptimizer
 import kotlinx.serialization.json.Json
 import org.slf4j.LoggerFactory
 

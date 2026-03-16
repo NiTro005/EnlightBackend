@@ -1,4 +1,5 @@
-package dto
+package application.dto.request.ai
+
 import kotlinx.serialization.Serializable
 
 @Serializable

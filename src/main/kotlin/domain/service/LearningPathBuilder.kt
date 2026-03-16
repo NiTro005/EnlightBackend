@@ -1,6 +1,6 @@
 package domain.services
 
-import dto.InstructionGeneratorResponse
+import application.dto.response.ai.InstructionGeneratorResponse
 
 interface LearningPathBuilder {
 

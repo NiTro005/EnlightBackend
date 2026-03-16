@@ -1,5 +1,6 @@
-package dto
+package application.dto.response.ai
 
+import application.dto.request.ai.QueryOptimizerBody
 import kotlinx.serialization.Serializable
 
 @Serializable

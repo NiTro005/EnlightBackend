@@ -1,10 +1,16 @@
 package config.di
 
+import application.services.ai.LearningPathOrchestrator
 import application.services.course.CourseServiceImpl
 import application.services.user.EnrollServiceImpl
 import application.services.user.ModuleProgressServiceImpl
 import application.services.user.UserCourseServiceImpl
 import application.services.user.UserServiceImpl
+import config.OpenRouterClient
+import infrastructure.repository.ai.AIVerifier
+import infrastructure.repository.ai.GoalAnalyzer
+import infrastructure.repository.ai.InstructionGenerator
+import infrastructure.repository.ai.QueryOptimizer
 import infrastructure.repository.course.CourseRepositoryImpl
 import infrastructure.repository.course.CourseTypeRepositoryImpl
 import infrastructure.repository.course.ModuleRepositoryImpl
@@ -17,13 +23,18 @@ import presentation.controllers.UserController
 import presentation.controllers.UserCoursesController
 
 
-fun configureDependencies(): AppContainer {
+fun configureDependencies(openRouterClient: OpenRouterClient): AppContainer {
     val userRepository = UserRepositoryImpl()
     val courseRepository = CourseRepositoryImpl()
     val userCourseRepository = UserCourseRepositoryImpl()
     val moduleRepository = ModuleRepositoryImpl()
     val moduleProgressRepository = ModuleProgressRepositoryImpl()
     val courseTypeRepository = CourseTypeRepositoryImpl()
+
+    val goalAnalyzer = GoalAnalyzer(openRouterClient)
+    val queryOptimizer = QueryOptimizer(openRouterClient)
+    val aiVerifier = AIVerifier(openRouterClient)
+    val instructionGenerator = InstructionGenerator(openRouterClient)
 
     val courseService = CourseServiceImpl(
         courseRepository = courseRepository,
@@ -60,6 +71,12 @@ fun configureDependencies(): AppContainer {
             userCourseService = userCourseService,
             enrollService = enrollService,
             moduleProgressService = moduleProgressService
+        ),
+        orchestrator = LearningPathOrchestrator(
+            goalAnalyzer = goalAnalyzer,
+            queryOptimizer = queryOptimizer,
+            instructionGenerator = instructionGenerator,
+            aiVerifier = aiVerifier
         )
     )
 

@@ -1,4 +1,4 @@
-package AIPrompt
+package infrastructure.aiPrompt
 
 const val INSTRUCTION_GENERATOR_PROMPT = """
 Ты — Instruction Generator.

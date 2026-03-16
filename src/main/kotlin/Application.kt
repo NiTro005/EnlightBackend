@@ -24,6 +24,6 @@ fun Application.module() {
     configureSerialization()
     configureStatusPages()
 
-    val container = configureDependencies()
+    val container = configureDependencies(appConfig.openRouter)
     configureRouting(container)
 }

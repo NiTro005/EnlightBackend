@@ -1,8 +1,8 @@
-package infrastructure.repository.prompt
+package infrastructure.repository.ai
 
-import AIPrompt.AI_VERIFIER_PROMPT
+import infrastructure.aiPrompt.AI_VERIFIER_PROMPT
+import application.dto.response.ai.VerifierResult
 import config.OpenRouterClient
-import dto.VerifierResult
 import kotlinx.serialization.json.Json
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory

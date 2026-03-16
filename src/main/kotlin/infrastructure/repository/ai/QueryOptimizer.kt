@@ -1,8 +1,8 @@
-package infrastructure.repository.prompt
+package infrastructure.repository.ai
 
-import AIPrompt.QUERY_OPTIMIZER_PROMPT
+import infrastructure.aiPrompt.QUERY_OPTIMIZER_PROMPT
+import application.dto.response.ai.QueryOptimizerResponse
 import config.OpenRouterClient
-import dto.QueryOptimizerResponse
 import kotlinx.serialization.json.Json
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
