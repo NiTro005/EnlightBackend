@@ -47,7 +47,6 @@ fun configureDependencies(openRouterClient: OpenRouterClient): AppContainer {
     val courseService = CourseServiceImpl(
         courseRepository = courseRepository,
         courseTypeRepository = courseTypeRepository,
-        userCourseRepository = userCourseRepository,
         moduleRepository = moduleRepository
     )
 
