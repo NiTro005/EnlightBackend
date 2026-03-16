@@ -1,4 +1,4 @@
-package application.services.ai
+package application
 
 import application.dto.response.ai.GoalAnalyzeResponse
 import application.dto.response.ai.InstructionGeneratorResponse

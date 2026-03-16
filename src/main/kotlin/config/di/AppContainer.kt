@@ -1,6 +1,6 @@
 package config.di
 
-import application.services.ai.LearningPathOrchestrator
+import application.LearningPathOrchestrator
 import domain.services.LearningPathBuilder
 import presentation.controllers.CourseController
 import presentation.controllers.UserController

@@ -3,7 +3,8 @@ package presentation.controllers
 import application.dto.request.EnrollRequest
 import application.dto.request.UpdateCourseStatusRequest
 import application.dto.request.UpdateModuleStatusRequest
-import application.mappers.toResponse
+import application.mappers.toListUserCourseWithProgressResponse
+import application.mappers.toListUserModuleResponse
 import domain.service.EnrollService
 import domain.service.ModuleProgressService
 import domain.service.UserCourseService
@@ -35,14 +36,14 @@ class UserCoursesController(
     suspend fun getUserCourses(call: ApplicationCall) {
         val id = call.getIntParam("userId")
         val courses = userCourseService.getUserCourses(id)
-        call.respond(HttpStatusCode.OK, courses.toResponse())
+        call.respond(HttpStatusCode.OK, courses.toListUserCourseWithProgressResponse())
     }
 
     suspend fun getUserCourseModules(call: ApplicationCall) {
         val courseId = call.getIntParam("courseId")
         val userId = call.getIntParam("userId")
         val modules = userCourseService.getAllUserCourseModules(courseId, userId)
-        call.respond(HttpStatusCode.OK, modules.toResponse())
+        call.respond(HttpStatusCode.OK, modules.toListUserModuleResponse())
     }
 
     suspend fun updateCourseStatus(call: ApplicationCall) {

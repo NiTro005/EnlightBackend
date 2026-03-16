@@ -1,6 +1,6 @@
 package config.di
 
-import application.services.ai.LearningPathOrchestrator
+import application.LearningPathOrchestrator
 import application.services.course.CourseServiceImpl
 import application.services.user.EnrollServiceImpl
 import application.services.user.ModuleProgressServiceImpl

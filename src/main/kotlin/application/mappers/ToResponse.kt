@@ -13,16 +13,16 @@ import domain.model.user.UserCourse
 import domain.model.user.UserCourseWithProgress
 import domain.model.user.UserModule
 
-fun Course.toResponse(): CourseResponse =
+fun Course.toCourseResponse(): CourseResponse =
     CourseResponse(
         id = this.id,
         title = this.title,
         description = this.description,
         difficulty = this.difficulty.name,
-        type = this.type.toResponse(),
+        type = this.type.toTypeResponse(),
     )
 
-fun CourseType.toResponse(): CourseTypeResponse =
+fun CourseType.toTypeResponse(): CourseTypeResponse =
     CourseTypeResponse(
         id = this.id,
         name = this.name,
@@ -30,7 +30,7 @@ fun CourseType.toResponse(): CourseTypeResponse =
         color = this.color
     )
 
-fun Module.toResponse(): ModuleResponse =
+fun Module.toModuleResponse(): ModuleResponse =
     ModuleResponse(
         id = this.id,
         title = this.title,
@@ -39,30 +39,30 @@ fun Module.toResponse(): ModuleResponse =
         workHours = this.workHours
     )
 
-fun UserCourse.toResponse(): UserCourseResponse =
+fun UserCourse.toUserCourseResponse(): UserCourseResponse =
     UserCourseResponse(
         status = this.status.name,
-        course = this.course.toResponse()
+        course = this.course.toCourseResponse()
     )
 
-fun List<UserCourse>.toResponse(): List<UserCourseResponse> =
-    this.map { it.toResponse() }
+fun List<UserCourse>.toListUserCourseResponse(): List<UserCourseResponse> =
+    this.map { it.toUserCourseResponse() }
 
-fun UserCourseWithProgress.toResponse(): UserCourseWithProgressResponse =
+fun UserCourseWithProgress.toUserCourseWithProgressResponse(): UserCourseWithProgressResponse =
     UserCourseWithProgressResponse(
-        userCourse = this.course.toResponse(),
+        userCourse = this.course.toUserCourseResponse(),
         progress = this.progress
     )
 
-fun List<UserCourseWithProgress>.toResponse(): List<UserCourseWithProgressResponse> =
-    this.map { it.toResponse() }
+fun List<UserCourseWithProgress>.toListUserCourseWithProgressResponse(): List<UserCourseWithProgressResponse> =
+    this.map { it.toUserCourseWithProgressResponse() }
 
 
-fun UserModule.toResponse(): UserCourseModuleResponse =
+fun UserModule.toUserModuleResponse(): UserCourseModuleResponse =
     UserCourseModuleResponse(
         status = this.status.name,
-        module = this.module.toResponse()
+        module = this.module.toModuleResponse()
     )
 
-fun List<UserModule>.toResponse(): List<UserCourseModuleResponse> =
-    this.map { it.toResponse() }
+fun List<UserModule>.toListUserModuleResponse(): List<UserCourseModuleResponse> =
+    this.map { it.toUserModuleResponse() }

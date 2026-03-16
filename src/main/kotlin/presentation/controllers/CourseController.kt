@@ -2,7 +2,9 @@ package presentation.controllers
 
 import application.dto.request.CourseCreateRequest
 import application.dto.request.CourseTypeRequest
-import application.mappers.toResponse
+import application.mappers.toCourseResponse
+import application.mappers.toModuleResponse
+import application.mappers.toTypeResponse
 import domain.service.CourseService
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
@@ -19,7 +21,7 @@ class CourseController(
 
         val type = courseService.addCourseType(request)
 
-        call.respond(HttpStatusCode.Created, type.toResponse())
+        call.respond(HttpStatusCode.Created, type.toTypeResponse())
     }
 
     suspend fun createCourse(call: ApplicationCall) {
@@ -27,7 +29,7 @@ class CourseController(
 
         val course = courseService.createCourse(request)
 
-        call.respond(HttpStatusCode.Created, course.toResponse())
+        call.respond(HttpStatusCode.Created, course.toCourseResponse())
     }
 
     suspend fun deleteCourse(call: ApplicationCall) {
@@ -43,7 +45,7 @@ class CourseController(
 
         val course = courseService.getCourse(id)
 
-        call.respond(HttpStatusCode.OK, course.toResponse())
+        call.respond(HttpStatusCode.OK, course.toCourseResponse())
     }
 
     suspend fun getAllCourses(call: ApplicationCall) {
@@ -51,7 +53,7 @@ class CourseController(
 
         val courses = courseService.getAllCourses(limit)
 
-        call.respond(HttpStatusCode.OK,courses.map { it.toResponse() })
+        call.respond(HttpStatusCode.OK,courses.map { it.toCourseResponse() })
     }
 
     suspend fun getCourseModules(call: ApplicationCall) {
@@ -59,6 +61,6 @@ class CourseController(
 
         val modules = courseService.getAllCourseModules(id)
 
-        call.respond(HttpStatusCode.OK, modules.map { it.toResponse() })
+        call.respond(HttpStatusCode.OK, modules.map { it.toModuleResponse() })
     }
 }

@@ -1,6 +1,6 @@
 package presentation.routes
 
-import application.services.ai.LearningPathOrchestrator
+import application.LearningPathOrchestrator
 import application.dto.request.ai.GoalAnalyzeRequest
 import domain.services.LearningPathBuilder
 import io.ktor.server.request.*

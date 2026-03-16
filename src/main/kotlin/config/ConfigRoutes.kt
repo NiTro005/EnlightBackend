@@ -4,7 +4,7 @@ import infrastructure.repository.ai.GoalAnalyzer
 import infrastructure.repository.ai.AIVerifier
 import infrastructure.repository.ai.InstructionGenerator
 import infrastructure.repository.ai.QueryOptimizer
-import application.services.ai.LearningPathOrchestrator
+import application.LearningPathOrchestrator
 import config.di.AppContainer
 import io.ktor.http.ContentType
 import io.ktor.server.application.Application
