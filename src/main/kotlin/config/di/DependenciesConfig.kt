@@ -1,6 +1,7 @@
 package config.di
 
 import application.LearningPathOrchestrator
+import application.services.ai.AiCourseGenerateServiceImpl
 import application.services.course.CourseServiceImpl
 import application.services.user.EnrollServiceImpl
 import application.services.user.ModuleProgressServiceImpl
@@ -18,6 +19,7 @@ import infrastructure.repository.user.ModuleProgressRepositoryImpl
 import infrastructure.repository.user.UserCourseRepositoryImpl
 import infrastructure.repository.user.UserRepositoryImpl
 import io.ktor.server.application.Application
+import presentation.controllers.AICourseGenController
 import presentation.controllers.CourseController
 import presentation.controllers.UserController
 import presentation.controllers.UserCoursesController
@@ -35,6 +37,12 @@ fun configureDependencies(openRouterClient: OpenRouterClient): AppContainer {
     val queryOptimizer = QueryOptimizer(openRouterClient)
     val aiVerifier = AIVerifier(openRouterClient)
     val instructionGenerator = InstructionGenerator(openRouterClient)
+    val orchestrator = LearningPathOrchestrator(
+        goalAnalyzer = goalAnalyzer,
+        queryOptimizer = queryOptimizer,
+        instructionGenerator = instructionGenerator,
+        aiVerifier = aiVerifier
+    )
 
     val courseService = CourseServiceImpl(
         courseRepository = courseRepository,
@@ -59,6 +67,11 @@ fun configureDependencies(openRouterClient: OpenRouterClient): AppContainer {
     val enrollService = EnrollServiceImpl(
         userCourseRepository = userCourseRepository
     )
+    
+    val aiCourseGenerateService = AiCourseGenerateServiceImpl(
+        courseService = courseService,
+        orchestrator = orchestrator
+    )
 
     return AppContainer(
         userController = UserController(
@@ -72,11 +85,8 @@ fun configureDependencies(openRouterClient: OpenRouterClient): AppContainer {
             enrollService = enrollService,
             moduleProgressService = moduleProgressService
         ),
-        orchestrator = LearningPathOrchestrator(
-            goalAnalyzer = goalAnalyzer,
-            queryOptimizer = queryOptimizer,
-            instructionGenerator = instructionGenerator,
-            aiVerifier = aiVerifier
+        aiCourseGenController = AICourseGenController(
+            aiCourseGenService = aiCourseGenerateService
         )
     )
 

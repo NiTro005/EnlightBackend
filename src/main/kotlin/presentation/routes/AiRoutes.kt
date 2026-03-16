@@ -6,16 +6,12 @@ import domain.services.LearningPathBuilder
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import presentation.controllers.AICourseGenController
 
-fun Route.aiRoutes(orchestrator: LearningPathBuilder) {
+fun Route.aiRoutes(aiCourseGenController: AICourseGenController) {
 
     post("/api/ai/analyze-goal") {
-        val request = call.receive<GoalAnalyzeRequest>()
-        val result = orchestrator.build(
-            request.goalText
-        )
-
-        call.respond(result)
+        aiCourseGenController.courseGeneration(call)
     }
 }
 

@@ -22,7 +22,7 @@ fun Application.configureRouting(container: AppContainer) {
         userRoutes(container.userController)
         coursesRoutes(container.courseController)
         userCourseRoutes(container.userCourseController)
-        aiRoutes(container.orchestrator)
+        aiRoutes(container.aiCourseGenController)
        
         get("/") {
             call.respondText("HELLO WORLD!", contentType = ContentType.Text.Plain)
