@@ -15,7 +15,6 @@ import infrastructure.database.CourseTypes
 class CourseServiceImpl(
     private val courseRepository: CourseRepository,
     private val courseTypeRepository: CourseTypeRepository,
-    private val userCourseRepository: UserCourseRepository,
     private val moduleRepository: ModuleRepository
 ): CourseService {
     override suspend fun addCourseType(courseType: CourseTypeRequest): CourseType {

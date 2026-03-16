@@ -1,9 +1,12 @@
 package infrastructure.database
 
+import domain.model.ai.ModuleTheory
+import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.dao.id.IntIdTable
 import org.jetbrains.exposed.sql.ReferenceOption
 import org.jetbrains.exposed.sql.javatime.CurrentDateTime
 import org.jetbrains.exposed.sql.javatime.datetime
+import org.jetbrains.exposed.sql.json.json
 
 enum class CourseStatus {
     NOT_STARTED, IN_PROGRESS, COMPLETED
@@ -69,7 +72,7 @@ object ModuleTable: IntIdTable() {
     val title = varchar("title", 255)
     val description = text("description")
     val serialNumber = integer("serial_number")
-    //val theory = json<TODO()>("theory")
+    val theory = json<ModuleTheory>("theory", Json)
     val workHours = integer("work_hours")
 
     init {

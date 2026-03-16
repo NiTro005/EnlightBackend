@@ -23,13 +23,6 @@ class CourseController(
         call.respond(HttpStatusCode.Created, type.toTypeResponse())
     }
 
-    /*suspend fun createCourse(call: ApplicationCall) {
-        val request: CourseCreateRequest = call.receive()
-
-        val course = courseService.createCourse(request)
-
-        call.respond(HttpStatusCode.Created, course.toCourseResponse())
-    }*/
 
     suspend fun deleteCourse(call: ApplicationCall) {
         val id = call.getIntParam("id")

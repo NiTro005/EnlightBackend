@@ -13,9 +13,6 @@ fun Route.coursesRoutes(controller: CourseController) {
         get {
             controller.getAllCourses(call)
         }
-        post {
-            controller.createCourse(call)
-        }
 
         route("/{id}") {
             delete {

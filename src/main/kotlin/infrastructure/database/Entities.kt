@@ -64,6 +64,7 @@ class ModuleEntity(id: EntityID<Int>) : IntEntity(id) {
     var description by ModuleTable.description
     var serialNumber by ModuleTable.serialNumber
     var workHours by ModuleTable.workHours
+    var theory by ModuleTable.theory
 
     var course by CourseEntity referencedOn ModuleTable.courseId
     val practices by PracticeEntity referrersOn PracticeTable.moduleId
