@@ -2,6 +2,7 @@ package application.services.course
 
 import application.dto.request.CourseTypeRequest
 import application.dto.response.ai.InstructionGeneratorResponse
+import application.mappers.toModuleTheory
 import domain.model.course.Course
 import domain.model.course.CourseType
 import domain.model.course.Module
@@ -11,6 +12,7 @@ import domain.repository.course.ModuleRepository
 import domain.repository.user.UserCourseRepository
 import domain.service.CourseService
 import infrastructure.database.CourseTypes
+import infrastructure.database.DifficultyType
 
 class CourseServiceImpl(
     private val courseRepository: CourseRepository,
@@ -38,7 +40,49 @@ class CourseServiceImpl(
     }
 
     override suspend fun createCourse(course: InstructionGeneratorResponse): Course {
-        TODO("Not yet implemented")
+        require(course.title.isNotBlank()) { "Course title must not be blank" }
+        require(course.description.isNotBlank()) { "Course description must not be blank" }
+
+        val difficulty = runCatching {
+            DifficultyType.valueOf(course.difficulty.trim().uppercase())
+        }.getOrElse {
+            throw IllegalArgumentException(
+                "Unknown difficulty: '${course.difficulty}'. " +
+                        "Allowed values: ${DifficultyType.values().joinToString { it.name.lowercase() }}"
+            )
+        }
+
+        val typeName = runCatching {
+            CourseTypes.valueOf(course.type.trim().uppercase())
+        }.getOrElse {
+            throw IllegalArgumentException(
+                "Unknown course type: '${course.type}'. " +
+                        "Allowed values: ${CourseTypes.values().joinToString { it.name.lowercase() }}"
+            )
+        }
+
+        val courseType = courseTypeRepository.getByType(typeName.name)
+            ?: throw IllegalArgumentException("Course type '${typeName.name.lowercase()}' not found")
+
+        val createdCourse = courseRepository.create(
+            title = course.title,
+            description = course.description,
+            difficulty = difficulty,
+            typeId = courseType.id
+        )
+
+        course.modules.forEach { module ->
+            moduleRepository.createModule(
+                courseId = createdCourse.id,
+                title = module.title,
+                description = module.description,
+                serialNumber = module.serialNumber,
+                workHours = module.workHours,
+                theory = module.theory.toModuleTheory()
+            )
+        }
+
+        return createdCourse
     }
 
     override suspend fun deleteCourse(courseId: Int) {
