@@ -5,8 +5,11 @@ data class AppConfig(
     val openRouter: OpenRouterClient
 ) {
     companion object {
-        private fun requireEnv(dotenv: Map<String, String>, key: String): String =
-            dotenv[key] ?: error("$key not set")
+        private fun requireEnv(dotenv: Map<String, String>, key: String): String {
+            val value = dotenv[key]?.trim()
+            require(!value.isNullOrBlank()) { "$key is missing or empty" }
+            return value
+        }
 
         fun fromEnv(): AppConfig {
             val dotenv = System.getenv()

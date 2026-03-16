@@ -1,5 +1,6 @@
 package presentation.controllers
 
+import application.mappers.toUserResponse
 import domain.service.UserService
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
@@ -10,6 +11,6 @@ class UserController(
 ) {
     suspend fun createDefaultUser(call: ApplicationCall) {
         val user = userService.setDefaultUser()
-        call.respond(HttpStatusCode.Created, user)
+        call.respond(HttpStatusCode.Created, user.toUserResponse())
     }
 }

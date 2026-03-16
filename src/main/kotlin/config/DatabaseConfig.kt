@@ -17,8 +17,8 @@ data class DatabaseConfig(
     fun createHikariDatasource(): HikariDataSource {
         val datasource = HikariConfig().apply {
             jdbcUrl = url
-            username = username
-            password = password
+            username = this@DatabaseConfig.username
+            password = this@DatabaseConfig.password
             maximumPoolSize = this@DatabaseConfig.maxPoolSize
             driverClassName = driver
         }
