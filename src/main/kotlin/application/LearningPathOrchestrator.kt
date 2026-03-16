@@ -143,16 +143,12 @@ class LearningPathOrchestrator(
                 criteria = """
                 Проверить следующее:
 
-                1. Поля JSON соответствуют структуре: title, description, modules[].title,
-                   modules[].description, modules[].serialNumber, modules[].workHours,
-                   modules[].practices[].type, modules[].practices[].serialNumber.
-                2. serialNumber у модулей и практик начинается с 1 и идёт по порядку.
-                3. workHours — положительное целое число.
-                4. type у каждой практики — одно из: QUIZ, CODING_TASK, OPEN_QUESTION.
-                5. Модули соответствуют теме: "${agResponse.topic}".
-                6. Каждый модуль содержит хотя бы одну практику.
+                1. Курс соответствует теме: "${agResponse.topic}". Все модули связаны с этой темой.
+                2. Нет модулей, которые не относятся к теме.
+                3. Модули логично структурированы и последовательны.
+                4. Блоков по теории 8 или больше. 
 
-                Если всё ок — PASS, иначе FAIL с объяснением и списком required_fixes.
+                Если всё ок — PASS, иначе FAIL с объяснением.
             """.trimIndent()
             )
 
