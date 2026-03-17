@@ -26,9 +26,9 @@ data class AppConfig(
                 return AppConfig(
                     database = DatabaseConfig(
                         url = jdbcUrl,
-                        driver = requireEnv(dotenv, "DB_DRIVER"),
-                        username = requireEnv(dotenv, "DB_USERNAME"),
-                        password = requireEnv(dotenv, "DB_PASSWORD"),
+                        driver = "org.postgresql.Driver",
+                        username = username,
+                        password = password,
                         maxPoolSize = dotenv["DB_MAX_POOL_SIZE"]?.toInt() ?: 10,
                     ),
                     openRouter = OpenRouterClient(

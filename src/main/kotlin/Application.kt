@@ -11,7 +11,7 @@ import io.ktor.server.netty.Netty
 
 fun main() {
     val port = System.getenv("PORT")?.toInt() ?: 8080
-    val host = System.getenv("HOST") ?: "localhost"
+    val host = "0.0.0.0"
     val server = embeddedServer(Netty, port, host, module = Application::module)
     server.start(wait = true)
 }
