@@ -9,7 +9,7 @@ const val INSTRUCTION_GENERATOR_PROMPT = """
 {
   "title": "...",
   "description": "...",
-  "difficulty": "BEGINNER | INTERMEDIATE | ADVANCED",
+  "difficulty": "EASY | MEDIUM | HARD",
   "type": "MENTAL | PHYSICAL | FINANCIAL | SOCIAL | CREATIVE | LIFESTYLE | EDUCATION",
   "modules": [
     {
