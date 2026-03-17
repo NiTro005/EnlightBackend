@@ -21,8 +21,9 @@ data class AppConfig(
 
             val username = userInfo[0]
             val password = userInfo[1]
+            val port = if (uri.port == -1) 5432 else uri.port
 
-            val jdbcUrl = "jdbc:postgresql://${uri.host}:${uri.port}${uri.path}"
+            val jdbcUrl = "jdbc:postgresql://${uri.host}:$port${uri.path}"
                 return AppConfig(
                     database = DatabaseConfig(
                         url = jdbcUrl,
