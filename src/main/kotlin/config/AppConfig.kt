@@ -11,11 +11,21 @@ data class AppConfig(
             return value
         }
 
+
         fun fromEnv(): AppConfig {
             val dotenv = System.getenv()
+            val rawDbUrl = requireEnv(dotenv, "DATABASE_URL")
+
+            val uri = java.net.URI(rawDbUrl)
+            val userInfo = uri.userInfo.split(":")
+
+            val username = userInfo[0]
+            val password = userInfo[1]
+
+            val jdbcUrl = "jdbc:postgresql://${uri.host}:${uri.port}${uri.path}"
                 return AppConfig(
                     database = DatabaseConfig(
-                        url = requireEnv(dotenv, "DB_URL"),
+                        url = jdbcUrl,
                         driver = requireEnv(dotenv, "DB_DRIVER"),
                         username = requireEnv(dotenv, "DB_USERNAME"),
                         password = requireEnv(dotenv, "DB_PASSWORD"),
