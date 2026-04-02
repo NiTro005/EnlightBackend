@@ -9,6 +9,11 @@ interface CourseRepository {
     suspend fun getCourse(courseId: Int): Course?
     suspend fun getAll(limit: Int = 20): List<Course>
     suspend fun getByType(courseType: Int): List<Course>
+    suspend fun getByFilters(
+        query: String? = null,
+        typeId: Int? = null,
+        difficulty: DifficultyType? = null,
+        limit: Int = 20): List<Course>
     suspend fun deleteOldCourses()
     suspend fun delete(courseId: Int): Boolean
 }
