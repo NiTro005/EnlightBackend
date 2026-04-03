@@ -50,8 +50,16 @@ class CourseController(
     }
 
     suspend fun getCoursesWithFilters(call: ApplicationCall) {
-        val filter: CoursesFiltersRequest = call.receive()
-        val courses = courseService.getByFilters(filter)
+        val query = call.request.queryParameters["query"]
+        val typeId = call.request.queryParameters["typeId"]?.toIntOrNull()
+        val difficulty = call.request.queryParameters["difficulty"]
+        val limit = call.request.queryParameters["limit"]?.toIntOrNull() ?: 20
+        val courses = courseService.getByFilters(
+            query = query,
+            typeId = typeId,
+            difficulty = difficulty,
+            limit = limit
+        )
         call.respond(HttpStatusCode.OK, courses.map { it.toCourseResponse() })
     }
 
