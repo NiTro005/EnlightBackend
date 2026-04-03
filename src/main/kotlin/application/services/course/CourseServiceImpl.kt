@@ -120,7 +120,7 @@ class CourseServiceImpl(
             query = filter.query,
             typeId = filter.typeId,
             difficulty = difficulty,
-            limit = 20
+            limit = limit
         )
     }
 

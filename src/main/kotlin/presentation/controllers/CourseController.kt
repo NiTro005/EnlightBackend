@@ -1,6 +1,7 @@
 package presentation.controllers
 
 import application.dto.request.CourseTypeRequest
+import application.dto.request.CoursesFiltersRequest
 import application.mappers.toCourseResponse
 import application.mappers.toModuleResponse
 import application.mappers.toTypeResponse
@@ -46,6 +47,12 @@ class CourseController(
         val courses = courseService.getAllCourses(limit)
 
         call.respond(HttpStatusCode.OK,courses.map { it.toCourseResponse() })
+    }
+
+    suspend fun getCoursesWithFilters(call: ApplicationCall) {
+        val filter: CoursesFiltersRequest = call.receive()
+        val courses = courseService.getByFilters(filter)
+        call.respond(HttpStatusCode.OK, courses.map { it.toCourseResponse() })
     }
 
     suspend fun getCourseModules(call: ApplicationCall) {
