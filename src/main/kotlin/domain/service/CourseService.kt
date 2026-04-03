@@ -15,7 +15,9 @@ interface CourseService {
     suspend fun getCourse(courseId: Int): Course
     suspend fun getAllCourses(limit: Int = 20): List<Course>
     suspend fun getByFilters(
-        filter: CoursesFiltersRequest,
-        limit: Int = 20): List<Course>
+        query: String?,
+        typeId: Int?,
+        difficulty: String?,
+        limit: Int): List<Course>
     suspend fun getAllCourseModules(courseId: Int): List<Module>
 }

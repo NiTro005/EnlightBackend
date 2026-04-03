@@ -102,12 +102,17 @@ class CourseServiceImpl(
         return courseRepository.getAll(limit)
     }
 
-    override suspend fun getByFilters(filter: CoursesFiltersRequest, limit: Int): List<Course> {
-        filter.query?.let { query ->
+    override suspend fun getByFilters(
+        query: String?,
+        typeId: Int?,
+        difficulty: String?,
+        limit: Int
+    ): List<Course> {
+        query?.let { query ->
             require(query.isNotBlank()) { "Query must not be blank" }
         }
 
-        val difficulty = filter.difficulty?.let { diff ->
+        val difficultyType = difficulty?.let { diff ->
             val trimmed = diff.trim().uppercase()
             try {
                 DifficultyType.valueOf(trimmed)
@@ -117,9 +122,9 @@ class CourseServiceImpl(
         }
 
         return courseRepository.getByFilters(
-            query = filter.query,
-            typeId = filter.typeId,
-            difficulty = difficulty,
+            query = query,
+            typeId = typeId,
+            difficulty = difficultyType,
             limit = limit
         )
     }
