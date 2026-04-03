@@ -1,6 +1,7 @@
 package application.services.course
 
 import application.dto.request.CourseTypeRequest
+import application.dto.request.CoursesFiltersRequest
 import application.dto.response.ai.InstructionGeneratorResponse
 import application.mappers.toModuleTheory
 import domain.model.course.Course
@@ -99,6 +100,28 @@ class CourseServiceImpl(
 
     override suspend fun getAllCourses(limit: Int): List<Course> {
         return courseRepository.getAll(limit)
+    }
+
+    override suspend fun getByFilters(filter: CoursesFiltersRequest, limit: Int): List<Course> {
+        filter.query?.let { query ->
+            require(query.isNotBlank()) { "Query must not be blank" }
+        }
+
+        val difficulty = filter.difficulty?.let { diff ->
+            val trimmed = diff.trim().uppercase()
+            try {
+                DifficultyType.valueOf(trimmed)
+            } catch (e: IllegalArgumentException) {
+                throw IllegalArgumentException("Unknown difficulty: '$diff'")
+            }
+        }
+
+        return courseRepository.getByFilters(
+            query = filter.query,
+            typeId = filter.typeId,
+            difficulty = difficulty,
+            limit = 20
+        )
     }
 
     override suspend fun getAllCourseModules(courseId: Int): List<Module> {

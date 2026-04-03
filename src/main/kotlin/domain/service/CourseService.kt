@@ -1,10 +1,12 @@
 package domain.service
 
 import application.dto.request.CourseTypeRequest
+import application.dto.request.CoursesFiltersRequest
 import application.dto.response.ai.InstructionGeneratorResponse
 import domain.model.course.Course
 import domain.model.course.CourseType
 import domain.model.course.Module
+import infrastructure.database.DifficultyType
 
 interface CourseService {
     suspend fun addCourseType(courseType: CourseTypeRequest): CourseType
@@ -12,5 +14,8 @@ interface CourseService {
     suspend fun deleteCourse(courseId: Int)
     suspend fun getCourse(courseId: Int): Course
     suspend fun getAllCourses(limit: Int = 20): List<Course>
+    suspend fun getByFilters(
+        filter: CoursesFiltersRequest,
+        limit: Int = 20): List<Course>
     suspend fun getAllCourseModules(courseId: Int): List<Module>
 }

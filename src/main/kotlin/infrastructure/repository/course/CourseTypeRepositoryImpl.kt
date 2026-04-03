@@ -42,4 +42,9 @@ class CourseTypeRepositoryImpl: RepositoryOperations(), CourseTypeRepository {
         safeQuery("get course type by type $type") {
         CourseTypesEntity.find { CourseTypesTable.name eq CourseTypes.valueOf(type) }.firstOrNull()?.toCourseType()
     }
+
+    override suspend fun getById(typeId: Int): CourseType? =
+        safeQuery("get course with id '$typeId'") {
+            CourseTypesEntity.findById(typeId)?.toCourseType()
+        }
 }
