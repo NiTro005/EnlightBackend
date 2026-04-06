@@ -44,6 +44,7 @@ class CourseEntity(id: EntityID<Int>) : IntEntity(id) {
     var description by CourseTable.description
     var difficulty by CourseTable.difficulty
     var likeCount by CourseTable.likeCount
+    var createdAt by CourseTable.createdAt
 
     var type by CourseTypesEntity referencedOn CourseTable.typeId
     val modules by ModuleEntity referrersOn ModuleTable.courseId
@@ -52,6 +53,7 @@ class CourseEntity(id: EntityID<Int>) : IntEntity(id) {
 class UserCourseEntity(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<UserCourseEntity>(UserCourseTable)
     var status by UserCourseTable.status
+    var createdAt by UserCourseTable.createdAt
 
     var user by UserEntity referencedOn UserCourseTable.userId
     var course by CourseEntity referencedOn UserCourseTable.courseId
