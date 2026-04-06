@@ -85,7 +85,7 @@ class UserCourseRepositoryImpl: RepositoryOperations(), UserCourseRepository {
             .map { it.toCourse() }
     }
 
-    override suspend fun getMostFavoritesCourseTypes(userId: Int): List<CourseTypes> =
+    override suspend fun getMostFavoritesCourseTypes(userId: Int): List<Int> =
         safeQuery("getMostFavoritesCourseTypes from user where userId = $userId") {
             val lastUserCourses = UserCourseEntity.find { UserCourseTable.userId eq userId }
                 .orderBy(UserCourseTable.createdAt to SortOrder.DESC)
@@ -94,17 +94,13 @@ class UserCourseRepositoryImpl: RepositoryOperations(), UserCourseRepository {
 
             if (lastUserCourses.isEmpty()) return@safeQuery emptyList()
 
-            val typeCounts = CourseTable
+            CourseTable
                 .select(CourseTable.typeId, CourseTable.typeId.count())
                 .where { CourseTable.id inList lastUserCourses }
                 .groupBy(CourseTable.typeId)
                 .orderBy(CourseTable.typeId.count() to SortOrder.DESC)
                 .limit(2)
-                .map { it[CourseTable.typeId] }
-
-            typeCounts.mapNotNull { typeId ->
-                CourseTypesEntity.findById(typeId)?.name
-            }
+                .map { it[CourseTable.typeId].value }
     }
 
     override suspend fun updateStatus(userId: Int,

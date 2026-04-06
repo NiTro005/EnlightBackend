@@ -10,6 +10,6 @@ interface UserCourseRepository {
     suspend fun enroll(userId: Int, courseId: Int, status: CourseStatus = CourseStatus.NOT_STARTED): Boolean
     suspend fun unenroll(userId: Int, courseId: Int): Boolean
     suspend fun getUserCourses(userId: Int): List<UserCourse>
-    suspend fun getMostFavoritesCourseTypes(userId: Int): List<CourseTypes>
+    suspend fun getMostFavoritesCourseTypes(userId: Int): List<Int>
     suspend fun updateStatus(userId: Int, courseId: Int, status: CourseStatus = CourseStatus.NOT_STARTED): Boolean
 }
