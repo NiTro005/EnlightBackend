@@ -10,8 +10,12 @@ import infrastructure.database.UserCourseEntity
 import infrastructure.database.UserCourseTable
 import infrastructure.database.mappers.toCourse
 import infrastructure.repository.RepositoryOperations
+import org.jetbrains.exposed.sql.Op
+import org.jetbrains.exposed.sql.Query
 import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.selectAll
+import org.jetbrains.exposed.sql.wrapAsExpression
 
 class CourseRepositoryImpl: RepositoryOperations(), CourseRepository {
     override suspend fun create(
@@ -57,6 +61,41 @@ class CourseRepositoryImpl: RepositoryOperations(), CourseRepository {
             it.toCourse()
         }
     }
+
+    override suspend fun getByFavoritesTypes(favTypes: List<Int>): List<Course> =
+        safeQuery("get course recommendations") {
+            if (favTypes.isEmpty()) {
+                return@safeQuery CourseEntity.all()
+                    .orderBy(CourseTable.likeCount to SortOrder.DESC)
+                    .limit(20)
+                    .map { it.toCourse() }
+            }
+
+            val typesToProcess = favTypes.take(2)
+            val allCourses = mutableListOf<Course>()
+
+            for (typeId in typesToProcess) {
+                val coursesOfType = CourseEntity.find { CourseTable.typeId eq typeId }
+
+                allCourses.addAll(
+                    coursesOfType
+                        .orderBy(CourseTable.likeCount to SortOrder.DESC)
+                        .limit(5)
+                        .map { it.toCourse() }
+                )
+
+                allCourses.addAll(
+                    coursesOfType
+                        .orderBy(CourseTable.createdAt to SortOrder.DESC)
+                        .limit(5)
+                        .map { it.toCourse() }
+                )
+            }
+
+            return@safeQuery allCourses
+                .distinctBy { it.id }
+                .take(20)
+        }
 
     override suspend fun getByType(courseType: Int): List<Course> =
         safeQuery("get courses by type $courseType") {
