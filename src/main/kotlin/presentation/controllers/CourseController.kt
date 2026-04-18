@@ -55,4 +55,10 @@ class CourseController(
 
         call.respond(HttpStatusCode.OK, modules.map { it.toModuleResponse() })
     }
+
+    suspend fun likeCourse(call: ApplicationCall) {
+        val id = call.getIntParam("id")
+        courseService.likeCourse(id)
+        call.respond(HttpStatusCode.NoContent)
+    }
 }

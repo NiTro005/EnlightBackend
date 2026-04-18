@@ -13,4 +13,5 @@ interface CourseService {
     suspend fun getCourse(courseId: Int): Course
     suspend fun getAllCourses(limit: Int = 20): List<Course>
     suspend fun getAllCourseModules(courseId: Int): List<Module>
+    suspend fun likeCourse(courseId: Int)
 }
