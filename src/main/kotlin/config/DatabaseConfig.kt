@@ -20,6 +20,10 @@ data class DatabaseConfig(
             username = this@DatabaseConfig.username
             password = this@DatabaseConfig.password
             maximumPoolSize = this@DatabaseConfig.maxPoolSize
+            minimumIdle = minOf(this@DatabaseConfig.maxPoolSize, 2)
+            initializationFailTimeout = -1
+            connectionTimeout = 30_000
+            validationTimeout = 5_000
             driverClassName = driver
         }
         return HikariDataSource(datasource)
