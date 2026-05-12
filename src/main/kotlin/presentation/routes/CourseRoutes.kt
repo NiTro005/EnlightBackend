@@ -14,6 +14,10 @@ fun Route.coursesRoutes(controller: CourseController) {
             controller.getAllCourses(call)
         }
 
+        get("/filter") {
+            controller.getCoursesWithFilters(call)
+        }
+
         route("/{id}") {
             delete {
                 controller.deleteCourse(call)
@@ -23,6 +27,9 @@ fun Route.coursesRoutes(controller: CourseController) {
             }
             get("/modules") {
                 controller.getCourseModules(call)
+            }
+            put("/like") {
+                controller.likeCourse(call)
             }
         }
 

@@ -109,6 +109,28 @@ class CourseRepositoryImpl: RepositoryOperations(), CourseRepository {
         CourseEntity.findById(courseId)?.toCourse()
     }
 
+    override suspend fun getByFilters(
+        query: String?,
+        typeId: Int?,
+        difficulty: DifficultyType?,
+        limit: Int
+    ): List<Course> = safeQuery("get courses by filters") {
+        val courses = CourseEntity.find {
+            val conditions = mutableListOf<Op<Boolean>>()
+            query?.let { conditions.add(CourseTable.title like "%$query%") }
+            typeId?.let { conditions.add(CourseTable.typeId eq it) }
+            difficulty?.let { conditions.add(CourseTable.difficulty eq it) }
+
+            if (conditions.isEmpty()) Op.TRUE
+            else conditions.reduce { acc, op -> acc and op }
+        }
+            .orderBy(CourseTable.likeCount to SortOrder.DESC)
+            .limit(limit)
+
+        courses.map { it.toCourse() }
+        }
+
+
     override suspend fun likeIncrement(courseId: Int): Int =
         safeQuery("like increment $courseId") {
         CourseEntity.findById(courseId)?.let {
