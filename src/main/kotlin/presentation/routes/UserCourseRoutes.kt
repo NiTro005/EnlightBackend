@@ -7,6 +7,12 @@ fun Route.userCourseRoutes(controller: UserCoursesController) {
 
     route("/users/{userId}") {
 
+        route("/recommendation") {
+            get {
+                controller.getRecommendations(call)
+            }
+        }
+
         route("/courses") {
 
             get {

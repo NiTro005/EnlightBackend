@@ -55,12 +55,14 @@ object CourseTable: IntIdTable() {
     val difficulty = enumeration<DifficultyType>("difficulty")
     val description = text("description")
     val likeCount = integer("like_count").default(0)
+    val createdAt = datetime("created_at").defaultExpression(CurrentDateTime)
 }
 
 object UserCourseTable: IntIdTable() {
     val userId = reference("user_id", UserTable.id)
     val courseId = reference("course_id", CourseTable.id)
     val status = enumeration<CourseStatus>("status")
+    val createdAt = datetime("created_at").defaultExpression(CurrentDateTime)
 
     init {
         uniqueIndex(courseId, userId)

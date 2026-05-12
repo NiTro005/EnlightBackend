@@ -8,14 +8,14 @@ class EnrollServiceImpl(
 ): EnrollService {
     override suspend fun enroll(courseId: Int, userId: Int) {
         val success = userCourseRepository.enroll(
-            courseId, userId)
+            courseId = courseId, userId = userId)
         if(!success) { throw IllegalStateException("Failed to enroll course") }
 
     }
 
     override suspend fun unenroll(courseId: Int, userId: Int) {
         val success = userCourseRepository.unenroll(
-            courseId, userId)
+            courseId = courseId, userId = userId)
         if(!success) { throw IllegalStateException("Failed to unenroll course") }
     }
 }

@@ -1,9 +1,14 @@
 package infrastructure.repository.user
 
+import domain.model.course.CourseType
 import domain.model.user.UserCourse
 import domain.repository.user.UserCourseRepository
 import infrastructure.database.CourseEntity
 import infrastructure.database.CourseStatus
+import infrastructure.database.CourseTable
+import infrastructure.database.CourseTypes
+import infrastructure.database.CourseTypesEntity
+import infrastructure.database.CourseTypesTable
 import infrastructure.database.ModuleProgressEntity
 import infrastructure.database.ModuleProgressStatus
 import infrastructure.database.ModuleProgressTable
@@ -11,9 +16,14 @@ import infrastructure.database.UserCourseEntity
 import infrastructure.database.UserCourseTable
 import infrastructure.database.UserEntity
 import infrastructure.database.mappers.toCourse
+import infrastructure.database.mappers.toCourseType
 import infrastructure.repository.RepositoryOperations
 import org.jetbrains.exposed.dao.with
+import org.jetbrains.exposed.sql.SortOrder
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.and
+import org.jetbrains.exposed.sql.count
+import org.jetbrains.exposed.sql.wrapAsExpression
 
 class UserCourseRepositoryImpl: RepositoryOperations(), UserCourseRepository {
     override suspend fun enroll(userId: Int, courseId: Int, status: CourseStatus): Boolean =
@@ -73,6 +83,24 @@ class UserCourseRepositoryImpl: RepositoryOperations(), UserCourseRepository {
         UserCourseEntity.find { UserCourseTable.userId eq userId }
             .with(UserCourseEntity::course)
             .map { it.toCourse() }
+    }
+
+    override suspend fun getMostFavoritesCourseTypes(userId: Int): List<Int> =
+        safeQuery("getMostFavoritesCourseTypes from user where userId = $userId") {
+            val lastUserCourses = UserCourseEntity.find { UserCourseTable.userId eq userId }
+                .orderBy(UserCourseTable.createdAt to SortOrder.DESC)
+                .limit(10)
+                .map { it.course.id }
+
+            if (lastUserCourses.isEmpty()) return@safeQuery emptyList()
+
+            CourseTable
+                .select(CourseTable.typeId, CourseTable.typeId.count())
+                .where { CourseTable.id inList lastUserCourses }
+                .groupBy(CourseTable.typeId)
+                .orderBy(CourseTable.typeId.count() to SortOrder.DESC)
+                .limit(2)
+                .map { it[CourseTable.typeId].value }
     }
 
     override suspend fun updateStatus(userId: Int,
