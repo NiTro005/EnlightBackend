@@ -1,6 +1,7 @@
 package presentation.controllers
 
 import application.dto.request.CourseTypeRequest
+import application.dto.request.CoursesFiltersRequest
 import application.mappers.toCourseResponse
 import application.mappers.toModuleResponse
 import application.mappers.toTypeResponse
@@ -46,6 +47,24 @@ class CourseController(
         val courses = courseService.getAllCourses(limit)
 
         call.respond(HttpStatusCode.OK,courses.map { it.toCourseResponse() })
+    }
+
+    suspend fun getCoursesWithFilters(call: ApplicationCall) {
+        val query = call.request.queryParameters["query"]
+        val typeIdRaw = call.request.queryParameters["typeId"]
+        val typeId = when {
+            typeIdRaw == null -> null
+            else -> typeIdRaw.toIntOrNull() ?: throw IllegalArgumentException("typeId must be a valid integer")
+        }
+        val difficulty = call.request.queryParameters["difficulty"]
+        val limit = call.request.queryParameters["limit"]?.toIntOrNull() ?: 20
+        val courses = courseService.getByFilters(
+            query = query,
+            typeId = typeId,
+            difficulty = difficulty,
+            limit = limit
+        )
+        call.respond(HttpStatusCode.OK, courses.map { it.toCourseResponse() })
     }
 
     suspend fun getCourseModules(call: ApplicationCall) {

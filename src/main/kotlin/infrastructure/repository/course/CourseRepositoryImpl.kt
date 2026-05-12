@@ -10,8 +10,10 @@ import infrastructure.database.UserCourseEntity
 import infrastructure.database.UserCourseTable
 import infrastructure.database.mappers.toCourse
 import infrastructure.repository.RepositoryOperations
+import org.jetbrains.exposed.sql.Op
 import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.and
 
 class CourseRepositoryImpl: RepositoryOperations(), CourseRepository {
     override suspend fun create(
@@ -69,6 +71,28 @@ class CourseRepositoryImpl: RepositoryOperations(), CourseRepository {
         safeQuery("get course by id $courseId") {
         CourseEntity.findById(courseId)?.toCourse()
     }
+
+    override suspend fun getByFilters(
+        query: String?,
+        typeId: Int?,
+        difficulty: DifficultyType?,
+        limit: Int
+    ): List<Course> = safeQuery("get courses by filters") {
+        val courses = CourseEntity.find {
+            val conditions = mutableListOf<Op<Boolean>>()
+            query?.let { conditions.add(CourseTable.title like "%$query%") }
+            typeId?.let { conditions.add(CourseTable.typeId eq it) }
+            difficulty?.let { conditions.add(CourseTable.difficulty eq it) }
+
+            if (conditions.isEmpty()) Op.TRUE
+            else conditions.reduce { acc, op -> acc and op }
+        }
+            .orderBy(CourseTable.likeCount to SortOrder.DESC)
+            .limit(limit)
+
+        courses.map { it.toCourse() }
+        }
+
 
     override suspend fun likeIncrement(courseId: Int): Int =
         safeQuery("like increment $courseId") {
