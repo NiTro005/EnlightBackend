@@ -24,6 +24,9 @@ fun Route.coursesRoutes(controller: CourseController) {
             get("/modules") {
                 controller.getCourseModules(call)
             }
+            put("/like") {
+                controller.likeCourse(call)
+            }
         }
 
         put("/type") {

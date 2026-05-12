@@ -105,4 +105,8 @@ class CourseServiceImpl(
         this.getCourse(courseId)
         return moduleRepository.getByCourseId(courseId)
     }
+
+    override suspend fun likeCourse(courseId: Int) {
+        courseRepository.likeIncrement(courseId)
+    }
 }
