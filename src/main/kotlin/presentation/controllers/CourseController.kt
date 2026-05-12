@@ -51,7 +51,11 @@ class CourseController(
 
     suspend fun getCoursesWithFilters(call: ApplicationCall) {
         val query = call.request.queryParameters["query"]
-        val typeId = call.request.queryParameters["typeId"]?.toIntOrNull()
+        val typeIdRaw = call.request.queryParameters["typeId"]
+        val typeId = when {
+            typeIdRaw == null -> null
+            else -> typeIdRaw.toIntOrNull() ?: throw IllegalArgumentException("typeId must be a valid integer")
+        }
         val difficulty = call.request.queryParameters["difficulty"]
         val limit = call.request.queryParameters["limit"]?.toIntOrNull() ?: 20
         val courses = courseService.getByFilters(
