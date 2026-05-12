@@ -17,13 +17,24 @@ data class AppConfig(
             val rawDbUrl = requireEnv(dotenv, "DATABASE_URL")
 
             val uri = java.net.URI(rawDbUrl)
-            val userInfo = uri.userInfo.split(":")
+            val userInfo = uri.userInfo?.split(":", limit = 2)
+                ?: error("DATABASE_URL must contain username and password")
 
-            val username = userInfo[0]
-            val password = userInfo[1]
+            val username = userInfo.getOrNull(0)?.takeIf { it.isNotBlank() }
+                ?: error("DATABASE_URL username is missing")
+            val password = userInfo.getOrNull(1)?.takeIf { it.isNotBlank() }
+                ?: error("DATABASE_URL password is missing")
             val port = if (uri.port == -1) 5432 else uri.port
 
-            val jdbcUrl = "jdbc:postgresql://${uri.host}:$port${uri.path}"
+            val query = uri.query.orEmpty()
+            val sslMode = dotenv["DB_SSL_MODE"]?.trim()?.ifBlank { "require" } ?: "require"
+            val jdbcQuery = when {
+                query.contains("sslmode=", ignoreCase = true) -> query
+                query.isBlank() -> "sslmode=$sslMode"
+                else -> "$query&sslmode=$sslMode"
+            }
+
+            val jdbcUrl = "jdbc:postgresql://${uri.host}:$port${uri.path}?$jdbcQuery"
                 return AppConfig(
                     database = DatabaseConfig(
                         url = jdbcUrl,
