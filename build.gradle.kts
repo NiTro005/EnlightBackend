@@ -2,10 +2,15 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ktor)
     alias(libs.plugins.kotlin.plugin.serialization)
+    application
 }
 
 group = "com.enlight"
 version = "1.0-SNAPSHOT"
+
+application {
+    mainClass.set("ApplicationKt")
+}
 
 repositories {
     mavenCentral()
@@ -39,7 +44,7 @@ dependencies {
 
     implementation(libs.postgresql)
     implementation(libs.h2)
-    implementation(libs.hicari)
+    implementation(libs.hikari)
 
     implementation(libs.jbcrypt)
 
@@ -47,10 +52,18 @@ dependencies {
 
     implementation(libs.logback.classic)
 
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.content.negotiation)
+
+    //implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.15.2")
+    //implementation("com.fasterxml.jackson.core:jackson-databind:2.15.2")
+
     testImplementation(libs.ktor.server.test.host)
-    testImplementation(libs.kotlin.test.junit)
-    testImplementation(libs.exposed.tests)
     testImplementation(kotlin("test"))
+
+    testImplementation(libs.junit.jupiter)
+    testImplementation(kotlin("test-junit5"))
 }
 
 tasks.test {

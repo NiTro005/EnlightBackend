@@ -8,7 +8,7 @@ ktor = "3.1.1"
 exposed = "0.61.0"
 postgresql = "42.7.4"
 h2 = "2.3.232"
-hikari = "4.0.3"
+hikari = "5.1.0"
 
 # Serialization
 kotlinx-serialization = "1.8.0"
@@ -20,7 +20,7 @@ jbcrypt = "0.4"
 logback = "1.4.14"
 
 # Testing
-kotlin-test = "2.1.10"
+junit = "5.10.2"
 
 [libraries]
 # ---------------------- KTOR ----------------------
@@ -37,6 +37,11 @@ ktor-server-default-headers = { module = "io.ktor:ktor-server-default-headers", 
 ktor-server-config-yaml = { module = "io.ktor:ktor-server-config-yaml", version.ref = "ktor" }
 ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
 
+# ---------------------- KTOR CLIENT ----------------------
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
+ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+
 # ---------------------- EXPOSED (ПОЛНЫЙ НАБОР) ----------------------
 exposed-core = { module = "org.jetbrains.exposed:exposed-core", version.ref = "exposed" }
 exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "exposed" }
@@ -48,7 +53,7 @@ exposed-crypt = { module = "org.jetbrains.exposed:exposed-crypt", version.ref = 
 # ---------------------- DATABASE DRIVERS ----------------------
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 h2 = { module = "com.h2database:h2", version.ref = "h2" }
-hicari = {module = "com.zaxxer:HikariCP", version.ref = "hikari"}
+hikari = {module = "com.zaxxer:HikariCP", version.ref = "hikari"}
 
 # ---------------------- SECURITY (ХЕШИРОВАНИЕ ПАРОЛЕЙ) ----------------------
 jbcrypt = { module = "org.mindrot:jbcrypt", version.ref = "jbcrypt" }
@@ -60,7 +65,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 
 # ---------------------- TESTING ----------------------
-kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 exposed-tests = { module = "org.jetbrains.exposed:exposed-tests", version.ref = "exposed" }
 
 [plugins]
